@@ -1,3 +1,4 @@
+import SiteAnalytics from '@/components/SiteAnalytics';
 import { Metadata } from 'next';
 import Image from 'next/image';
 import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/downloadLinks';
@@ -113,6 +114,7 @@ export default function DishPage() {
             `,
           }}
         />
+        <SiteAnalytics />
       </body>
     </html>
   );

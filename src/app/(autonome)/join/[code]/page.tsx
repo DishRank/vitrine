@@ -17,6 +17,7 @@
  * Lives outside `[locale]` so the URL stays clean (matches the existing
  * `/dish` and `/auth` deep-link bridges) — middleware whitelists the path.
  */
+import SiteAnalytics from '@/components/SiteAnalytics';
 import { Metadata } from 'next';
 import Image from 'next/image';
 import { headers } from 'next/headers';
@@ -331,6 +332,7 @@ export default async function JoinPage({ params }: PageProps) {
             `,
           }}
         />
+        <SiteAnalytics />
       </body>
     </html>
   );
