@@ -1,3 +1,4 @@
+import SiteAnalytics from '@/components/SiteAnalytics';
 import type { Metadata, Viewport } from 'next';
 import { Outfit } from 'next/font/google';
 import localFont from 'next/font/local';
@@ -47,7 +48,10 @@ export const viewport: Viewport = {
 export default function PartageLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fr" className={`${outfit.variable} ${display.variable}`} data-scroll-behavior="smooth">
-      <body>{children}</body>
+      <body>
+        {children}
+        <SiteAnalytics />
+      </body>
     </html>
   );
 }

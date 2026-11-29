@@ -1,3 +1,4 @@
+import SiteAnalytics from '@/components/SiteAnalytics';
 import type { Metadata, Viewport } from 'next';
 import { Inter } from 'next/font/google';
 import { headers } from 'next/headers';
@@ -65,6 +66,7 @@ export default async function ProLayout({ children }: { children: React.ReactNod
             globals.css met déjà cette police en tête du font-family de body. */}
         <FlagPolyfill />
         {children}
+        <SiteAnalytics />
       </body>
     </html>
   );

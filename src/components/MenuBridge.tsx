@@ -25,6 +25,7 @@
  * Vit hors `[locale]` pour garder l'URL du QR propre — `proxy.ts` whiteliste
  * les deux chemins et propage le nonce CSP du script inline.
  */
+import SiteAnalytics from '@/components/SiteAnalytics';
 import { Metadata } from 'next';
 import Image from 'next/image';
 import { headers } from 'next/headers';
@@ -1443,6 +1444,7 @@ export default async function MenuBridge({ id, src, allowAppRedirect, lang }: Me
             }}
           />
         ) : null}
+        <SiteAnalytics />
       </body>
     </html>
   );

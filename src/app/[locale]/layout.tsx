@@ -1,3 +1,4 @@
+import SiteAnalytics from '@/components/SiteAnalytics';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
@@ -112,6 +113,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           {children}
         </NextIntlClientProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );
