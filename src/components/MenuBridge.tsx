@@ -1259,21 +1259,26 @@ export default async function MenuBridge({ id, src, allowAppRedirect, lang }: Me
                         border: `1px solid ${theme.line}`,
                       }}
                     >
-                      <div style={{ fontSize: 12.5, lineHeight: 1.45, color: theme.text }}>
-                        {menu.source === 'photo'
-                          ? menu.captured_at
-                            ? ui.sourceBannerPhoto.replace(
-                                '{{date}}',
-                                new Date(menu.captured_at).toLocaleDateString(locale, {
-                                  day: 'numeric',
-                                  month: 'long',
-                                  year: 'numeric',
-                                  timeZone: 'Europe/Paris',
-                                })
-                              )
-                            : ui.sourceBannerPhotoNoDate
-                          : ui.sourceBanner}
-                      </div>
+                      {/* Scan du QR imprimé par le restaurateur lui-même (bas de son tableau
+                          d'allergènes) : on ne garde que la réserve « peut être incomplète »,
+                          pas la phrase « pas fournie par l'établissement ». */}
+                      {src === 'qr' && menu.source !== 'photo' ? null : (
+                        <div style={{ fontSize: 12.5, lineHeight: 1.45, color: theme.text }}>
+                          {menu.source === 'photo'
+                            ? menu.captured_at
+                              ? ui.sourceBannerPhoto.replace(
+                                  '{{date}}',
+                                  new Date(menu.captured_at).toLocaleDateString(locale, {
+                                    day: 'numeric',
+                                    month: 'long',
+                                    year: 'numeric',
+                                    timeZone: 'Europe/Paris',
+                                  })
+                                )
+                              : ui.sourceBannerPhotoNoDate
+                            : ui.sourceBanner}
+                        </div>
+                      )}
                       <div style={{ fontSize: 11.5, lineHeight: 1.45, color: theme.sub }}>
                         {menu.source === 'photo' ? ui.sourceBannerPhotoHint : ui.sourceBannerHint}
                       </div>
