@@ -497,16 +497,24 @@ export default function AllergenWorkbench({
         </div>
       ) : null}
 
-      {/* ── Impression : A4 paysage, plats vérifiés uniquement ─────────────── */}
-      <style>{'@media print { @page { size: A4 landscape; margin: 10mm; } }'}</style>
-      <div className="hidden print:block text-black">
+      {/* ── Impression : A4 paysage, plats vérifiés uniquement ───────────────
+          Marge de page à 0 : c'est ce qui retire l'en-tête et le pied de page du
+          navigateur, donc l'adresse de cette page. Elle contient le jeton privé
+          du restaurateur, et la feuille est montrée aux clients. Les marges sont
+          refaites par le bloc (10 mm) et, sur les pages suivantes, par les lignes
+          vides de l'en-tête et du pied du tableau, que le navigateur répète. */}
+      <style>{'@media print { @page { size: A4 landscape; margin: 0; } }'}</style>
+      <div className="hidden print:block text-black" style={{ padding: '10mm' }}>
         <h1 className="text-xl font-extrabold">Allergènes — {restaurant.name}</h1>
-        <p className="mb-3 text-[11px]">
+        <p className="text-[11px]">
           Présence des 14 allergènes réglementaires (règlement UE n° 1169/2011, décret n° 2015-447) dans nos plats.
           Informations établies par l’établissement le {today}.
         </p>
         <table className="w-full border-collapse text-[10px]">
           <thead>
+            <tr aria-hidden="true">
+              <td colSpan={ALLERGEN_KEYS.length + 1} className="h-[8mm] p-0" />
+            </tr>
             <tr>
               <th className="border border-black px-1.5 py-1 text-left">Plat</th>
               {ALLERGEN_KEYS.map((k) => (
@@ -533,8 +541,13 @@ export default function AllergenWorkbench({
                 );
               })}
           </tbody>
+          <tfoot>
+            <tr aria-hidden="true">
+              <td colSpan={ALLERGEN_KEYS.length + 1} className="h-[8mm] p-0" />
+            </tr>
+          </tfoot>
         </table>
-        <div className="mt-3 flex items-end justify-between gap-6 break-inside-avoid">
+        <div className="flex items-end justify-between gap-6 break-inside-avoid">
           <div>
             <p className="mt-2 text-[10px]">
               ● = le plat contient cet allergène.
