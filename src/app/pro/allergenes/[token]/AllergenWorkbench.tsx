@@ -65,7 +65,16 @@ const card = 'rounded-2xl border border-[var(--border2)] bg-[var(--surface)] p-5
 const btn =
   'rounded-xl bg-[var(--primary)] px-4 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-40';
 
-export default function AllergenWorkbench({ token, payload }: { token: string; payload: InvitePayload }) {
+export default function AllergenWorkbench({
+  token,
+  payload,
+  qrSvg,
+}: {
+  token: string;
+  payload: InvitePayload;
+  /** SVG du QR vers la carte publique, généré côté serveur (imprimé au bas du tableau). */
+  qrSvg: string;
+}) {
   const { restaurant, menu, items } = payload;
   const [dishes, setDishes] = useState<Record<string, DishState>>(() =>
     Object.fromEntries(items.map((it) => [it.id, initialState(it)]))
@@ -525,13 +534,24 @@ export default function AllergenWorkbench({ token, payload }: { token: string; p
               })}
           </tbody>
         </table>
-        <p className="mt-2 text-[10px]">
-          ● = le plat contient cet allergène.
-          {todoCount > 0
-            ? ' Pour un plat absent de ce tableau, ou pour toute question sur la composition d’un plat, adressez-vous à notre équipe.'
-            : ' Pour toute question sur la composition d’un plat, adressez-vous à notre équipe.'}
-        </p>
-        <p className="mt-1 text-[9px] text-gray-500">Tableau réalisé avec DishRank — dishrank.fr</p>
+        <div className="mt-3 flex items-end justify-between gap-6 break-inside-avoid">
+          <div>
+            <p className="mt-2 text-[10px]">
+              ● = le plat contient cet allergène.
+              {todoCount > 0
+                ? ' Pour un plat absent de ce tableau, ou pour toute question sur la composition d’un plat, adressez-vous à notre équipe.'
+                : ' Pour toute question sur la composition d’un plat, adressez-vous à notre équipe.'}
+            </p>
+            <p className="mt-1 text-[9px] text-gray-500">Tableau réalisé avec DishRank — dishrank.fr</p>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <p className="text-right text-[10px] leading-tight">
+              <strong className="block text-[11px]">Notre carte sur votre téléphone</strong>
+              Scannez, et notez vos plats préférés.
+            </p>
+            <div className="h-[26mm] w-[26mm]" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+          </div>
+        </div>
       </div>
 
       <ConfirmDialog
