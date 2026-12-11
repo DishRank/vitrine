@@ -3,7 +3,10 @@ import Link from 'next/link';
 import AnimatedLogo from '@/components/AnimatedLogo';
 import { getSupabaseServer } from '@/lib/pro/supabaseServer';
 import { INVITE_TOKEN_RE, type InvitePayload } from '@/lib/pro/invite';
+import { buildStyledQrSvg } from '@/app/pro/r/[id]/partage/qrSvg';
 import AllergenWorkbench from './AllergenWorkbench';
+
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://dishrank.fr';
 
 /**
  * /pro/allergenes/<jeton> — le cadeau envoyé aux restaurants (mig. 196).
@@ -72,9 +75,14 @@ export default async function AllergenGiftPage({ params }: { params: Promise<{ t
     );
   }
 
+  // QR imprimé au bas du tableau : il mène à la carte publique du restaurant
+  // (/menu/<id>, lisible sans appli ni compte). Même cible et même compteur de
+  // scans (`?src=qr`) que le QR de table de l'espace pro.
+  const qrSvg = buildStyledQrSvg(`${SITE}/menu/${payload.restaurant.id}?src=qr`, { level: 'M', margin: 2 });
+
   return (
     <Shell>
-      <AllergenWorkbench token={token} payload={payload} />
+      <AllergenWorkbench token={token} payload={payload} qrSvg={qrSvg} />
     </Shell>
   );
 }
