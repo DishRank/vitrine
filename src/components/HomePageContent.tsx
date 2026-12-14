@@ -166,14 +166,9 @@ export default async function HomePageContent({
     description: siteTagline,
     publisher: { '@id': 'https://dishrank.fr/#organization' },
     inLanguage: ['fr-FR', 'en-US', 'es-ES', 'de-DE', 'it-IT'],
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: 'https://dishrank.fr/?q={search_term_string}',
-      },
-      'query-input': 'required name=search_term_string',
-    },
+    // Pas de SearchAction : Google a retiré le champ de recherche des liens annexes
+    // (nov. 2024), et son modèle /?q={search_term_string} remontait comme page
+    // « bloquée par robots.txt » dans la Search Console (/*?q= y est exclu).
   };
 
   // SoftwareApplication : declare the mobile app so Google can show "app install"
