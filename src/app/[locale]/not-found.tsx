@@ -1,25 +1,28 @@
-import type { Metadata } from 'next';
+'use client';
+
+/**
+ * Page 404 du site public. Composant CLIENT (déc. 2026) : depuis que les pages
+ * publiques sont statiques (ISR), un notFound() pendant leur rendu affiche cette
+ * page dans un rendu statique, sans requête. Côté serveur, getTranslations() sans
+ * locale va la chercher dans les en-têtes HTTP (next-intl) : Next refusait
+ * (« Page changed from static to dynamic ») et toute URL inconnue répondait 500
+ * au lieu de 404. Ici, les textes viennent du NextIntlClientProvider du layout.
+ *
+ * Pas de generateMetadata (impossible dans un composant client) : le titre est un
+ * <title> rendu par le composant, et Next pose lui-même le « noindex » des 404.
+ */
 import Link from 'next/link';
-import { getTranslations } from 'next-intl/server';
 import { useTranslations } from 'next-intl';
 import AnimatedLogo from '@/components/AnimatedLogo';
 import DownloadButtons from '@/components/DownloadButtons';
-
-// Metadata for the 404 page (uses the App Router metadata API instead of
-// mounting a <head> inside the body, which caused hydration errors).
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('notFound');
-  return {
-    title: t('title'),
-    robots: { index: false, follow: false },
-  };
-}
 
 export default function NotFound() {
   const t = useTranslations('notFound');
 
   return (
     <>
+      {/* React 19 remonte ce <title> dans le <head>. */}
+      <title>{t('title')}</title>
       <nav className="border-b border-[var(--border)] px-4 sm:px-8 flex items-center h-[72px]">
         <Link
           href="/"

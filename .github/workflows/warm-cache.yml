@@ -8,8 +8,16 @@ on:
   status:
   workflow_dispatch:
 
+# Chaque événement « status » du dépôt lance ce workflow (previews, statuts en
+# attente…). Un groupe commun à tous annulait le préchauffage de la production à
+# chaque déploiement de preview : seuls les runs de production partagent le groupe,
+# les autres en ont un à eux et s'arrêtent sur le « if » du job sans rien annuler.
 concurrency:
-  group: warm-cache
+  group: >-
+    ${{ (github.event_name == 'workflow_dispatch' ||
+    (github.event.context == 'Vercel' && github.event.state == 'success' &&
+    contains(github.event.branches.*.name, 'develop')))
+    && 'warm-cache-prod' || format('warm-cache-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
