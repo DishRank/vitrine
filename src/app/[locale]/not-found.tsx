@@ -8,9 +8,8 @@
  * (« Page changed from static to dynamic ») et toute URL inconnue répondait 500
  * au lieu de 404. Ici, les textes viennent du NextIntlClientProvider du layout.
  *
- * Pas de métadonnées propres (impossible dans un composant client) : le robots
- * « noindex » vient du generateMetadata de la page qui a déclenché le 404, et Next
- * ajoute le sien.
+ * Pas de generateMetadata (impossible dans un composant client) : le titre est un
+ * <title> rendu par le composant, et Next pose lui-même le « noindex » des 404.
  */
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -22,6 +21,8 @@ export default function NotFound() {
 
   return (
     <>
+      {/* React 19 remonte ce <title> dans le <head>. */}
+      <title>{t('title')}</title>
       <nav className="border-b border-[var(--border)] px-4 sm:px-8 flex items-center h-[72px]">
         <Link
           href="/"
