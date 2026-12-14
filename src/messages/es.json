@@ -37,7 +37,7 @@
     "free": "<b>100%</b> gratis",
     "community": "Comunitario",
     "noAds": "<b>Sin publicidad</b>",
-    "betaOpen": "Beta Android · Disponible en iOS"
+    "betaOpen": "Disponible en iOS y Android"
   },
   "search": {
     "label": "¿Qué quieres comer?",
@@ -117,8 +117,8 @@
         "a": "La app funciona en todas partes, pero el contenido está principalmente en Lyon en el lanzamiento. Cuanto más crezca la comunidad y vuestros grupos de amigos, más ciudades se llenarán. Puedes contribuir desde hoy, estés donde estés — cada opinión cuenta."
       },
       {
-        "q": "¿Cuándo estará disponible la app Android?",
-        "a": "La app ya está disponible en iOS y en beta abierta en Android: puedes descargarla libremente desde Google Play ahora mismo. El despliegue completo a producción está en curso."
+        "q": "¿La app está disponible en Android?",
+        "a": "Sí. DishRank está disponible en Android (Google Play) y en iPhone (App Store), gratis."
       },
       {
         "q": "¿DishRank o Dish Rank? ¿Es lo mismo?",
