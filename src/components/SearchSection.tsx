@@ -27,6 +27,13 @@ export default function SearchSection({
   const [category, setCategory] = useState(initialCategory);
   const [city, setCity] = useState(initialCity || (cities.length === 1 ? cities[0] : ''));
   const [query, setQuery] = useState(initialQuery);
+  // `?q=` lu au montage, et non côté serveur : les pages restent statiques (ISR).
+  useEffect(() => {
+    if (initialQuery) return;
+    const q = new URLSearchParams(window.location.search).get('q');
+    if (q) setQuery(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [chipLevel, setChipLevel] = useState(0);
   const [prevLimit, setPrevLimit] = useState(CHIP_STEPS[0]);
   const [sheetOpen, setSheetOpen] = useState(false);

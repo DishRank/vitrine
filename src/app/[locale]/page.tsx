@@ -9,19 +9,16 @@ export const revalidate = 3600;
 
 type Props = {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ q?: string; page?: string }>;
 };
 
-export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const sp = await searchParams;
-  return buildSeoMetadata({ locale, hasSearchQuery: !!sp.q });
+  return buildSeoMetadata({ locale });
 }
 
-export default async function HomePage({ params, searchParams }: Props) {
+export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const sp = await searchParams;
 
   let allCities: string[] = [];
   try {
@@ -31,8 +28,8 @@ export default async function HomePage({ params, searchParams }: Props) {
   return (
     <HomePageContent
       locale={locale}
-      initialQuery={sp.q || ''}
-      initialPage={sp.page || ''}
+      initialQuery=""
+      initialPage=""
       allCities={allCities}
     />
   );

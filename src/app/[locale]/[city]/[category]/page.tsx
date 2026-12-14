@@ -10,9 +10,15 @@ import { isIndexableWith, shownDishes } from '@/lib/indexable';
 
 export const revalidate = 3600;
 
+// Aucune page pré-générée au build : chaque URL est rendue à sa première visite puis
+// servie par le cache (ISR, cf. `revalidate`). Sans cette fonction, le segment
+// dynamique serait rendu à chaque requête (~2 s pour Googlebot, déc. 2026).
+export async function generateStaticParams() {
+  return [];
+}
+
 type Props = {
   params: Promise<{ locale: string; city: string; category: string }>;
-  searchParams: Promise<{ q?: string; page?: string }>;
 };
 
 function categoryPath(locale: string, category: string): string {
@@ -28,9 +34,8 @@ async function resolveParams(city: string, category: string) {
   return { cityName, validCategory, allCities };
 }
 
-export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, city, category } = await params;
-  const sp = await searchParams;
   const { cityName, validCategory } = await resolveParams(city, category);
   // Même redirection que la page (cf. plus bas).
   if (!cityName && validCategory) redirect(categoryPath(locale, validCategory));
@@ -43,17 +48,15 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     locale,
     city: cityName,
     category: validCategory,
-    hasSearchQuery: !!sp.q,
     dishes,
   });
   if (!isIndexableWith(dishes, validCategory, cityName)) return { ...seo, robots: { index: false, follow: true } };
   return seo;
 }
 
-export default async function CityCategoryPage({ params, searchParams }: Props) {
+export default async function CityCategoryPage({ params }: Props) {
   const { locale, city, category } = await params;
   setRequestLocale(locale);
-  const sp = await searchParams;
 
   const { cityName, validCategory, allCities } = await resolveParams(city, category);
   // Ville inconnue mais catégorie valable : les anciennes URL (?categorie=…&ville=Rouen,
@@ -70,8 +73,8 @@ export default async function CityCategoryPage({ params, searchParams }: Props) 
       locale={locale}
       city={cityName}
       category={validCategory}
-      initialQuery={sp.q || ''}
-      initialPage={sp.page || ''}
+      initialQuery=""
+      initialPage=""
       allCities={allCities}
     />
   );
