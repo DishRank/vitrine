@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { compterPlats } from '@/lib/menuOnly';
 import { resolveRestaurantPage } from '@/lib/restaurantPage';
 import MenuOnlyPage from './MenuOnlyPage';
-import { headers } from 'next/headers';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import dynamic from 'next/dynamic';
 import { fetchReviewsForRestaurant } from '@/lib/supabase';
@@ -16,19 +15,25 @@ import DishGrid from '@/components/DishGrid';
 import CtaBanner from '@/components/CtaBanner';
 import Footer from '@/components/Footer';
 import RelatedFilters from '@/components/RelatedFilters';
+import { isIndexedLocale } from '@/lib/indexedLocales';
 
 const DishModal = dynamic(() => import('@/components/DishModal'));
 const LegalSheet = dynamic(() => import('@/components/LegalSheet'));
 const CookieConsent = dynamic(() => import('@/components/CookieConsent'));
 const BetaModal = dynamic(() => import('@/components/BetaModal'));
 
-// Sans effet tant que le layout racine lit `headers()` (nonce CSP) : la route est
-// rendue à chaque requête ; les données passent par les caches de lib/supabase.
+// ISR : servie par le cache, régénérée en arrière-plan au plus une fois par heure.
 export const revalidate = 3600;
+
+// Aucune page pré-générée au build : chaque URL est rendue à sa première visite puis
+// servie par le cache (ISR, cf. `revalidate`). Sans cette fonction, le segment
+// dynamique serait rendu à chaque requête (~2 s pour Googlebot, déc. 2026).
+export async function generateStaticParams() {
+  return [];
+}
 
 type Props = {
   params: Promise<{ locale: string; city: string; restoSlug: string }>;
-  searchParams: Promise<{ page?: string }>;
 };
 
 const SITE = 'https://dishrank.fr';
@@ -194,7 +199,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    robots: { index: true, follow: true },
+    robots: isIndexedLocale(locale) ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: {
       title,
       description,
@@ -214,19 +219,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       languages: {
         [HREFLANG.fr]: buildRestaurantUrl('fr', cityName, restoSlug),
         [HREFLANG.en]: buildRestaurantUrl('en', cityName, restoSlug),
-        [HREFLANG.es]: buildRestaurantUrl('es', cityName, restoSlug),
-        [HREFLANG.de]: buildRestaurantUrl('de', cityName, restoSlug),
-        [HREFLANG.it]: buildRestaurantUrl('it', cityName, restoSlug),
         'x-default': buildRestaurantUrl('fr', cityName, restoSlug),
       },
     },
   };
 }
 
-export default async function RestaurantPage({ params, searchParams }: Props) {
+export default async function RestaurantPage({ params }: Props) {
   const { locale, city, restoSlug } = await params;
   setRequestLocale(locale);
-  const sp = await searchParams;
 
   // Résolue (et gardée en 404) par le layout, avant le <Suspense> de loading.tsx.
   const data = await resolveRestaurantPage(city, restoSlug);
@@ -252,7 +253,7 @@ export default async function RestaurantPage({ params, searchParams }: Props) {
         }}
         menus={menus}
         allCities={allCities}
-        searchPage={sp.page || ''}
+        searchPage=""
       />
     );
   }
@@ -273,8 +274,6 @@ export default async function RestaurantPage({ params, searchParams }: Props) {
   const restaurantAddress = dishes[0]?.restaurant_address || null;
   const restaurantLat = dishes[0]?.restaurant_lat ?? null;
   const restaurantLng = dishes[0]?.restaurant_lng ?? null;
-
-  const nonce = (await headers()).get('x-nonce') || undefined;
 
   const tMeta = await getTranslations({ locale, namespace: 'meta' });
   const siteTagline = tMeta('siteTagline');
@@ -445,12 +444,12 @@ export default async function RestaurantPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(organizationJsonLd) }} />
-      <script type="application/ld+json" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(websiteJsonLd) }} />
-      <script type="application/ld+json" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(softwareAppJsonLd) }} />
-      <script type="application/ld+json" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbs) }} />
-      <script type="application/ld+json" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(restaurantJsonLd) }} />
-      <script type="application/ld+json" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqJsonLd) }} />
+      <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(organizationJsonLd) }} />
+      <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(websiteJsonLd) }} />
+      <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(softwareAppJsonLd) }} />
+      <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbs) }} />
+      <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(restaurantJsonLd) }} />
+      <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(faqJsonLd) }} />
 
       <Nav />
       <main id="main-content">
@@ -558,7 +557,7 @@ export default async function RestaurantPage({ params, searchParams }: Props) {
 
       <Footer />
       <DishModal />
-      <LegalSheet initialPage={sp.page || ''} />
+      <LegalSheet initialPage="" />
       <CookieConsent />
       <BetaModal />
     </>

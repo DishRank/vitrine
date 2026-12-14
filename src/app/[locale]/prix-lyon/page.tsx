@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { headers } from 'next/headers';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
@@ -77,7 +76,6 @@ export default async function PrixLyonPage({ params }: Props) {
   const { locale } = await params;
   if (locale !== 'fr') notFound();
   setRequestLocale(locale);
-  const nonce = (await headers()).get('x-nonce') || undefined;
 
   const dataset = {
     '@context': 'https://schema.org',
@@ -107,7 +105,6 @@ export default async function PrixLyonPage({ params }: Props) {
     <>
       <script
         type="application/ld+json"
-        nonce={nonce}
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(dataset) }}
       />

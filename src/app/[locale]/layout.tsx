@@ -6,7 +6,6 @@ import { notFound } from 'next/navigation';
 import { Outfit } from 'next/font/google';
 import localFont from 'next/font/local';
 import Script from 'next/script';
-import { headers } from 'next/headers';
 import { routing } from '@/i18n/routing';
 import FlagPolyfill from '@/components/FlagPolyfill';
 import '../globals.css';
@@ -66,9 +65,9 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
   const messages = await getMessages();
 
-  // Nonce CSP injecté par le middleware. Permet aux scripts inline (Next.js
-  // bundle, JSON-LD, polyfill) d'être autorisés par la CSP `'strict-dynamic'`.
-  const nonce = (await headers()).get('x-nonce') || undefined;
+  // Pas de nonce CSP ici : lire `headers()` rendait chaque page publique à chaque
+  // requête (~2 s pour Googlebot). Les pages publiques sont statiques (ISR) ; leur
+  // CSP, sans nonce, est posée par le proxy (buildPublicCsp).
 
   return (
     <html
@@ -107,7 +106,7 @@ export default async function LocaleLayout({
         <link rel="dns-prefetch" href="https://yztbhdvrvgozhyaujtjz.supabase.co" />
       </head>
       <body className="antialiased">
-        <Script src="/js/init.js" strategy="afterInteractive" nonce={nonce} />
+        <Script src="/js/init.js" strategy="afterInteractive" />
         <FlagPolyfill />
         <a href="#main-content" className="absolute -top-10 left-0 z-[9999] px-4 py-2 bg-[var(--primary)] text-white font-bold rounded-br-lg focus:top-0">Skip to content</a>
         <NextIntlClientProvider messages={messages}>

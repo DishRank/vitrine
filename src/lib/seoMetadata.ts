@@ -5,6 +5,7 @@ import { theBestOf, isNationality, grammarFor } from './categoryGrammar';
 import { citySlug } from './slug';
 import type { DishRow } from './supabase';
 import { displayMode, orderDishes } from './ranking';
+import { isIndexedLocale } from './indexedLocales';
 
 const OG_LOCALE_MAP: Record<string, string> = {
   fr: 'fr_FR',
@@ -132,7 +133,8 @@ export async function buildSeoMetadata({
     // When the user is searching with ?q=, the page is a search result variant
     // of the canonical URL — tell Google to not index it (the canonical still
     // points to the unsearched version so PageRank flows correctly).
-    robots: hasSearchQuery
+    // es/de/it : servies, mais ni indexées ni annoncées en hreflang (lib/indexedLocales).
+    robots: hasSearchQuery || !isIndexedLocale(locale)
       ? { index: false, follow: true }
       : { index: true, follow: true },
     openGraph: {
@@ -155,9 +157,6 @@ export async function buildSeoMetadata({
       languages: {
         [HREFLANG_BY_LOCALE.fr]: buildFilterUrl('fr', city, category),
         [HREFLANG_BY_LOCALE.en]: buildFilterUrl('en', city, category),
-        [HREFLANG_BY_LOCALE.es]: buildFilterUrl('es', city, category),
-        [HREFLANG_BY_LOCALE.de]: buildFilterUrl('de', city, category),
-        [HREFLANG_BY_LOCALE.it]: buildFilterUrl('it', city, category),
         'x-default': buildFilterUrl('fr', city, category),
       },
     },

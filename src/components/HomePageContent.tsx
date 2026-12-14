@@ -1,5 +1,4 @@
 import { Suspense } from 'react';
-import { headers } from 'next/headers';
 import dynamic from 'next/dynamic';
 import { getTranslations } from 'next-intl/server';
 import { fetchCategories, fetchRecentReviews, type DishRow } from '@/lib/supabase';
@@ -66,9 +65,6 @@ export default async function HomePageContent({
   // recentReviews used by <SocialProof /> sur toutes les pages — cache 60s
   // partagé (clé `recent-reviews:12`) donc 1 query pour toutes les pages
   // dans la fenêtre de cache, négligeable même avec 200+ catégories.
-  // Nonce CSP injecté par middleware — appliqué à tous les <script> JSON-LD
-  // inline pour qu'ils soient autorisés par la CSP `'strict-dynamic'`.
-  const nonce = (await headers()).get('x-nonce') || undefined;
 
   // Traductions pour le JSON-LD (description WebSite + SoftwareApplication).
   // Sans ça, ces descriptions restaient hardcodées FR sur toutes les locales
@@ -377,32 +373,27 @@ export default async function HomePageContent({
           par le browser au parse-time pour valider la CSP. */}
       <script
         type="application/ld+json"
-        nonce={nonce}
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(organizationJsonLd) }}
       />
       <script
         type="application/ld+json"
-        nonce={nonce}
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(websiteJsonLd) }}
       />
       <script
         type="application/ld+json"
-        nonce={nonce}
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(softwareAppJsonLd) }}
       />
       <script
         type="application/ld+json"
-        nonce={nonce}
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbs) }}
       />
       {dishListJsonLd && (
         <script
           type="application/ld+json"
-          nonce={nonce}
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: jsonLdHtml(dishListJsonLd) }}
         />
@@ -410,7 +401,6 @@ export default async function HomePageContent({
       {localBusinessJsonLd && (
         <script
           type="application/ld+json"
-          nonce={nonce}
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: jsonLdHtml(localBusinessJsonLd) }}
         />
@@ -491,7 +481,7 @@ export default async function HomePageContent({
         {/* Restaurateurs : ceux qui reçoivent le tableau des allergènes vérifient
             le site avant de cliquer — d'où vient leur carte, comment la retirer. */}
         {isHome && locale === 'fr' && <RestaurateurBand />}
-        {isHome && <FAQ nonce={nonce} />}
+        {isHome && <FAQ />}
         <Showcase />
       </main>
       <Footer />

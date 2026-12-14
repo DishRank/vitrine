@@ -1,0 +1,30 @@
+name: Préchauffage du cache
+
+# Chaque déploiement Vercel repart d'un cache ISR vide (cf. scripts/warm-cache.mjs).
+# Vercel pose un statut « Vercel / success » sur le commit une fois le déploiement
+# terminé : sur develop, c'est la production.
+
+on:
+  status:
+  workflow_dispatch:
+
+concurrency:
+  group: warm-cache
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.context == 'Vercel' && github.event.state == 'success' &&
+       contains(github.event.branches.*.name, 'develop'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Attendre que le domaine serve le nouveau déploiement
+        run: sleep 30
+      - run: node scripts/warm-cache.mjs https://dishrank.fr

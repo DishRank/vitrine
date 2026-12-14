@@ -58,6 +58,19 @@ export default function LegalSheet({ initialPage }: { initialPage: string }) {
    *  vers auto). */
   const [sheetHeight, setSheetHeight] = useState<number | null>(null);
 
+  // `?page=privacy` (lien vers la politique de confidentialité, etc.) : lu dans l'URL
+  // au montage, et non côté serveur, pour que les pages restent statiques (ISR).
+  useEffect(() => {
+    if (isValidTab) return;
+    const p = new URLSearchParams(window.location.search).get('page') ?? '';
+    if ((TABS as readonly string[]).includes(p)) {
+      setTab(p as Tab);
+      setDisplayedTab(p as Tab);
+      setOpen(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   /** Switch d'onglet animé : capture hauteur sheet → fade-out → swap →
    *  mesure nouvelle hauteur naturelle (en clearant temporairement le
    *  height inline) → transition CSS → release vers auto.

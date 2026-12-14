@@ -34,7 +34,8 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
 }
 
 const BASE = 'https://dishrank.fr';
-const LOCALES = ['fr', 'en', 'es', 'de', 'it'];
+// Jeu hreflang = langues indexées (lib/indexedLocales) : es/de/it ne sont plus annoncées.
+const LOCALES = ['fr', 'en'];
 
 /**
  * Langues dont les URLs sont LISTÉES. Les pages existent dans les 5 langues et

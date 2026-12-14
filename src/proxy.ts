@@ -128,6 +128,32 @@ function buildStaticCsp(isDev: boolean): string {
   ].join('; ');
 }
 
+/**
+ * CSP des pages publiques [locale] (accueil, villes, catégories, fiches restaurant,
+ * étude de prix). Ces pages sont rendues en statique et servies par le cache (ISR) :
+ * leur HTML est le même pour tous, un nonce par requête ne peut pas y figurer. Jusqu'en
+ * déc. 2026 elles lisaient le nonce, donc étaient rendues à chaque requête : ~2 s en
+ * moyenne pour Googlebot, qui en explorait d'autant moins. Même base que
+ * buildStaticCsp, plus Google Analytics (chargé par CookieConsent après consentement)
+ * et la remontée des violations. Les zones avec session ou saisie (/pro, menu, /s, /g,
+ * /join) gardent la CSP stricte à nonce.
+ */
+function buildPublicCsp(isDev: boolean): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ''}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
+    "img-src 'self' https: data:",
+    `connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com ${supabaseConnect(isDev)}`,
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    'report-uri /api/csp-report',
+  ].join('; ');
+}
+
 function buildCsp(
   nonce: string,
   isDev: boolean,
@@ -316,27 +342,6 @@ async function handleProZone(req: NextRequest, nonce: string, isDev: boolean) {
   return finalize(response);
 }
 
-/**
- * Force la propagation du header `x-nonce` vers le server component qui
- * traite la requête, indépendamment de ce que fait next-intl. C'est le
- * mécanisme interne que Next.js utilise sous le capot pour
- * `NextResponse.next({ request: { headers } })` : on liste les headers à
- * override dans `x-middleware-override-headers` et on met chaque valeur
- * dans `x-middleware-request-{name}`.
- *
- * Belt-and-suspenders nécessaire car `intlMiddleware(req)` ne forward pas
- * toujours `req.headers` (sur les redirects de locale, la response perd les
- * mutations qu'on aurait faites sur `req.headers`).
- */
-function injectRequestHeaderOverride(response: NextResponse, name: string, value: string) {
-  const existing = response.headers.get('x-middleware-override-headers');
-  const lower = name.toLowerCase();
-  const list = existing ? existing.split(',').map(s => s.trim()) : [];
-  if (!list.includes(lower)) list.push(lower);
-  response.headers.set('x-middleware-override-headers', list.join(','));
-  response.headers.set(`x-middleware-request-${lower}`, value);
-}
-
 export default async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
@@ -479,13 +484,13 @@ export default async function proxy(req: NextRequest) {
     }
   }
 
-  // i18n routing — on délègue à next-intl puis on injecte la CSP + le nonce
-  // sur la response retournée. Le nonce est propagé vers le server component
-  // via le mécanisme `x-middleware-override-headers` interne de Next.js
-  // (cf. injectRequestHeaderOverride ci-dessus pour la justification).
+  // i18n routing — on délègue à next-intl puis on pose la CSP publique (sans nonce :
+  // pages statiques, cf. buildPublicCsp).
   const response = intlMiddleware(req);
-  response.headers.set('Content-Security-Policy', csp);
-  injectRequestHeaderOverride(response, 'x-nonce', nonce);
+  response.headers.set('Content-Security-Policy', buildPublicCsp(isDev));
+  // Recherche texte (?q=) : variante d'une page, jamais à indexer. En en-tête, car
+  // la page, statique, ne voit plus les paramètres.
+  if (req.nextUrl.searchParams.has('q')) response.headers.set('X-Robots-Tag', 'noindex, follow');
 
   return response;
 }

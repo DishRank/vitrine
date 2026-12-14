@@ -2,13 +2,26 @@
 import { useTranslations } from 'next-intl';
 import { useSearchParams, useParams } from 'next/navigation';
 import Image from 'next/image';
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import type { DishRow } from '@/lib/supabase';
 import type { DisplayMode } from '@/lib/ranking';
 import { citySlug, restaurantSlug } from '@/lib/slug';
 import DownloadButtons from './DownloadButtons';
 import M3Spinner from './M3Spinner';
 import LegalLink from './LegalLink';
+
+/**
+ * Lit `?q=` (filtre texte) côté client. Isolé sous un <Suspense> : appelé dans
+ * DishGrid même, useSearchParams() ferait sauter tout le rendu serveur de la grille
+ * sur ces pages statiques (ISR), donc les plats disparaîtraient du HTML servi à Google.
+ */
+function QueryReader({ onChange }: { onChange: (q: string) => void }) {
+  const q = useSearchParams().get('q') || '';
+  useEffect(() => {
+    onChange(q);
+  }, [q, onChange]);
+  return null;
+}
 
 export default function DishGrid({
   initialDishes,
@@ -23,11 +36,10 @@ export default function DishGrid({
 }) {
   const t = useTranslations('feed');
   const tw = useTranslations('why');
-  const sp = useSearchParams();
   const routeParams = useParams<{ locale?: string }>();
   const locale = routeParams?.locale || 'fr';
   const localePrefix = locale === 'fr' ? '' : `/${locale}`;
-  const q = sp.get('q') || '';
+  const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
 
   // Listen for navigation events from SearchSection
@@ -56,6 +68,9 @@ export default function DishGrid({
 
   return (
     <div id="top10" className="max-w-[1200px] mx-auto px-5 sm:px-8 pb-8 min-h-[300px]">
+      <Suspense fallback={null}>
+        <QueryReader onChange={setQ} />
+      </Suspense>
       <div className="pt-8 pb-6 sm:pb-9">
         <h2 className="display text-left" style={{ fontSize: 'clamp(2rem, 4.6vw, 3.4rem)' }}>
           {mode === 'fresh' ? t('freshTitle') : title}

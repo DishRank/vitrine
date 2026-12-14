@@ -17,7 +17,6 @@
  */
 import { Suspense } from 'react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { headers } from 'next/headers';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
 import CtaBanner from '@/components/CtaBanner';
@@ -141,7 +140,6 @@ export default async function MenuOnlyPage({
   setRequestLocale(locale);
   const t = T[locale] ?? T.en;
   const tMeta = await getTranslations({ locale, namespace: 'meta' });
-  const nonce = (await headers()).get('x-nonce') || undefined;
 
   const nbPlats = compterPlats(menus);
   const releve = menus[0]?.captured_at ?? null;
@@ -209,8 +207,8 @@ export default async function MenuOnlyPage({
 
   return (
     <>
-      <script type="application/ld+json" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbs) }} />
-      <script type="application/ld+json" nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(restaurantJsonLd) }} />
+      <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(breadcrumbs) }} />
+      <script type="application/ld+json" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: jsonLdHtml(restaurantJsonLd) }} />
 
       <Nav />
       <main id="main-content">
