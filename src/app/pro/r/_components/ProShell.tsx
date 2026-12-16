@@ -179,7 +179,7 @@ export default function ProShell({
                 </h1>
                 {activePremium ? (
                   <span className="hidden shrink-0 rounded-full bg-[var(--primary-container)] px-2 py-0.5 text-[11px] font-bold text-[var(--primary)] sm:inline-block">
-                    Premium
+                    Abonné
                   </span>
                 ) : null}
               </div>
@@ -486,7 +486,7 @@ function describeNotif(n: OwnerNotification): {
     }
     case 'owner_premium_expiring': {
       const d = meta.bucket != null ? String(meta.bucket) : '30';
-      return { label: `Premium expire dans ~${d} jours`, icon: 'clock' };
+      return { label: `Abonnement : fin dans ~${d} jours`, icon: 'clock' };
     }
     case 'owner_weekly_recap': {
       const rv = meta.reviews != null ? String(meta.reviews) : '0';
@@ -778,7 +778,7 @@ function RestoSwitcher({
                       {r.name ?? 'Sans nom'}
                     </span>
                     {r.subscription_tier === 'premium' ? (
-                      <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--primary)]">Premium</span>
+                      <span className="text-[10px] font-bold uppercase tracking-wide text-[var(--primary)]">Abonné</span>
                     ) : null}
                   </span>
                   {loading ? (

@@ -75,7 +75,7 @@ export async function updateThemeAction(
     .eq('owner_id', ctx.user.id);
   if (error) {
     if ((error.message ?? '').toUpperCase().includes('THEME_PREMIUM'))
-      return { error: "La personnalisation de l'apparence est réservée au forfait Premium." };
+      return { error: "La personnalisation de l'apparence est réservée aux abonnés « Allergènes à jour »." };
     return { error: 'Enregistrement impossible.' };
   }
   revalidateMenu(restaurantId);

@@ -75,7 +75,7 @@ export default async function AccountPage() {
                   <span className="flex shrink-0 items-center gap-2">
                     {r.subscription_tier === 'premium' ? (
                       <span className="rounded-full bg-[var(--primary-container)] px-2 py-0.5 text-[11px] font-bold text-[var(--primary)]">
-                        Premium
+                        Abonné
                       </span>
                     ) : null}
                     <span aria-hidden className="text-[var(--text3)] transition-transform group-hover:translate-x-0.5">

@@ -25,7 +25,7 @@ export default async function AppearancePage({ params }: { params: Promise<{ id:
       <h2 className="mt-1 mb-1 text-lg font-extrabold">Apparence du menu</h2>
       <p className="mb-5 text-sm text-[var(--text2)]">
         Personnalisez l&apos;ambiance de votre menu numérique. Le logo et les photos de plats sont
-        inclus gratuitement ; l&apos;ambiance, la couleur et la police sont réservés au Premium.
+        inclus gratuitement ; l&apos;ambiance, la couleur et la police sont réservés aux abonnés.
       </p>
       <ThemeEditor restaurantId={id} initial={theme} premium={premium} logoUrl={resto.logo_url} initialLibrary={library} />
     </div>

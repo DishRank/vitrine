@@ -45,7 +45,7 @@ export default async function ReviewsPage({
         Vos avis, par plat ou en liste filtrable. Répondez, ou rattachez un avis dont le plat n&apos;est pas reconnu.
         {premium
           ? ' Vous pouvez épingler une réponse en haut de votre fiche.'
-          : ' L’épinglage d’une réponse est réservé au forfait Premium.'}
+          : ' L’épinglage d’une réponse est réservé aux abonnés.'}
       </p>
 
       <Suspense fallback={<ReviewsSkeleton />}>

@@ -73,7 +73,7 @@ export async function POST(req: Request) {
     // Le quota est une règle métier : on la traduit, on ne la masque pas.
     if ((error.message ?? '').toUpperCase().includes('THEME_LIMIT')) {
       return NextResponse.json(
-        { error: 'Vous avez atteint le nombre d’apparences enregistrables sur votre formule. Supprimez-en une, ou passez au Premium pour en garder cinq.' },
+        { error: 'Vous avez atteint le nombre d’apparences enregistrables sur votre formule. Supprimez-en une, ou abonnez-vous à « Allergènes à jour » pour en garder cinq.' },
         { status: 403 },
       );
     }

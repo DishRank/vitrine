@@ -162,7 +162,7 @@ export default function LanguagePanel({
                         type="button"
                         disabled={locked}
                         onClick={() => add(l.code)}
-                        title={locked ? 'Réservé au Premium' : undefined}
+                        title={locked ? 'Réservé aux abonnés' : undefined}
                         className={`flex w-full items-center gap-2 px-3 py-2 text-left text-sm ${
                           locked
                             ? 'cursor-not-allowed text-[var(--text3)] opacity-60'
@@ -172,7 +172,7 @@ export default function LanguagePanel({
                         <FlagIcon code={l.code} size={16} />
                         {l.label}
                         {locked ? (
-                          <span className="ml-auto text-[11px] font-bold text-[var(--text3)]">🔒 Premium</span>
+                          <span className="ml-auto text-[11px] font-bold text-[var(--text3)]">🔒 Abonnés</span>
                         ) : null}
                       </button>
                     </li>
@@ -189,15 +189,15 @@ export default function LanguagePanel({
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--primary)]/40 bg-[var(--primary-container)] px-3.5 py-2.5">
           <p className="text-sm font-semibold text-[var(--primary)]">
             ✨ Traduction automatique de tout le menu —{' '}
-            <span className="font-extrabold">Premium</span>
+            <span className="font-extrabold">réservée aux abonnés</span>
             <span className="block text-xs font-medium text-[var(--text2)]">
               <FlagIcon code="en" size={13} style={{ verticalAlign: '-1px', marginRight: 3 }} />
               L&apos;anglais est gratuit : traduisez chaque plat à la main via les onglets de langue.
-              Espagnol, allemand, italien et la traduction automatique = Premium.
+              Espagnol, allemand, italien et la traduction automatique = abonnement.
             </span>
           </p>
           <span className="shrink-0 rounded-full bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white">
-            Premium
+            Abonnement
           </span>
         </div>
       ) : enabled.length === 0 ? (

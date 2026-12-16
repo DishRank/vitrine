@@ -13,7 +13,7 @@ export interface ReplyActionState {
 function mapReplyError(error: { message?: string } | null): string {
   const m = (error?.message ?? '').toUpperCase();
   if (m.includes('REPLY_LOCKED')) return 'Une réponse ne peut plus être modifiée après 48 h.';
-  if (m.includes('PIN_PREMIUM')) return 'Épingler une réponse est réservé au forfait Premium.';
+  if (m.includes('PIN_PREMIUM')) return 'Épingler une réponse est réservé aux abonnés.';
   return 'Une erreur est survenue. Réessayez.';
 }
 
