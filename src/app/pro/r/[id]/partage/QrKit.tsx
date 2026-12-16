@@ -110,11 +110,11 @@ export default function QrKit({
           ) : !premium ? (
             <div
               className="flex cursor-not-allowed items-center gap-2 rounded-lg border border-[var(--border2)] px-3 py-2 text-sm font-semibold text-[var(--text3)] opacity-70"
-              title="Réservé au Premium"
+              title="Réservé aux abonnés"
             >
               <input type="checkbox" disabled className="h-4 w-4 accent-[var(--primary)]" />
               Insérer mon logo
-              <span className="text-[11px] font-bold">🔒 Premium</span>
+              <span className="text-[11px] font-bold">🔒 Abonnés</span>
             </div>
           ) : null}
           <DownloadPngButton
@@ -138,7 +138,7 @@ export default function QrKit({
         <p className="mt-2 text-xs text-[var(--text3)] print:hidden">
           Afficher votre logo au centre du QR code est{' '}
           <a href={cockpitHref} className="font-semibold text-[var(--primary)] hover:underline">
-            réservé au Premium
+            réservé aux abonnés
           </a>
           .
         </p>

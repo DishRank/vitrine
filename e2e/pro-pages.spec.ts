@@ -170,10 +170,10 @@ test.describe.serial('connecté', () => {
       // donc hors de l'arbre d'accessibilité.
       await expect(page.locator('h3', { hasText: h }).first()).toBeVisible();
     }
-    // Compte gratuit : ambiance, couleur et police sont réservées au Premium
+    // Compte gratuit : ambiance, couleur et police sont réservées aux abonnés
     // (blocs inertes, comme dans l'appli). On vérifie donc le verrou, puis on
     // change un réglage gratuit : l'affichage des photos des plats.
-    await expect(page.getByText('Personnalisation Premium')).toBeVisible();
+    await expect(page.getByText('Personnalisation réservée aux abonnés')).toBeVisible();
     await expect(page.locator('section', { has: page.locator('h3', { hasText: 'Ambiance' }) })).toHaveAttribute('inert', '');
     test.skip(!hasServiceRoleKey, 'Clé secrète DEV absente : réglage non testé (impossible de remettre l’apparence d’origine).');
     const [row] = (await serviceSelect<{ menu_theme: unknown }[]>(`restaurants?id=eq.${RID}&select=menu_theme`)) ?? [];
@@ -206,7 +206,7 @@ test.describe.serial('connecté', () => {
 
   test('abonnement : paiement pas encore ouvert', async () => {
     await page.goto(`${base}/abonnement`);
-    await expect(page.getByRole('heading', { name: 'Passer Premium' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Allergènes à jour' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Bientôt disponible' })).toBeDisabled();
   });
 

@@ -166,7 +166,7 @@ function PremiumTeaser({ id }: { id: string }) {
       </div>
       <div className="relative max-w-md">
         <span className="inline-block rounded-full bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-white">
-          Premium
+          Abonnement
         </span>
         <h3 className="mt-2 text-lg font-extrabold text-[var(--text)]">Débloquez vos analytics</h3>
         <p className="mt-1 text-sm text-[var(--text2)]">
@@ -187,7 +187,7 @@ function PremiumTeaser({ id }: { id: string }) {
           href={`/pro/r/${id}/abonnement`}
           className="mt-4 inline-block rounded-xl bg-[var(--primary)] px-5 py-2.5 text-sm font-bold text-white transition-opacity hover:opacity-90"
         >
-          Passer au Premium
+          S’abonner
         </Link>
       </div>
     </section>

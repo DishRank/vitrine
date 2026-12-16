@@ -41,7 +41,7 @@ function mapMenuError(error: { message?: string } | null): string {
   const m = (error?.message ?? '').toUpperCase();
   if (m.includes('MENU_CONFLICT')) return 'Ce plat a été modifié ailleurs entre-temps. Rechargez la page.';
   if (m.includes('SIGNATURE_LIMIT'))
-    return 'Limite de plats signature atteinte (1 en gratuit, 5 en Premium).';
+    return 'Limite de plats signature atteinte (1 en gratuit, 5 avec l’abonnement).';
   if (m.includes('MENU_INVALID')) return 'Données du plat invalides.';
   return 'Une erreur est survenue. Réessayez.';
 }
@@ -716,7 +716,7 @@ export async function translateMenuAction(restaurantId: string): Promise<Transla
   if (error) return { ok: false, error: 'network' };
   const res = data as { ok?: boolean; error?: string; translated?: number };
   if (res?.error === 'premium_required')
-    return { ok: false, error: 'La traduction automatique du menu est réservée au Premium.' };
+    return { ok: false, error: 'La traduction automatique du menu est réservée aux abonnés.' };
   revalidateMenu(restaurantId);
   return { ok: !!res?.ok, translated: res?.translated };
 }

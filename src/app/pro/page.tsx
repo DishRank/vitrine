@@ -78,7 +78,7 @@ const BENEFITS = [
     color: '#ff7a3d',
     title: 'Allergènes à jour',
     body: 'Quand votre carte change, nous la relevons et vous validez : allergènes et carte QR suivent, traduits en 5 langues.',
-    tag: 'Premium',
+    tag: 'Abonnement',
   },
 ];
 
@@ -180,7 +180,7 @@ export default async function ProLandingPage() {
           </div>
 
           <p className="mt-5 text-sm font-semibold text-[var(--accent-success)]">
-            Gratuit, sans carte bancaire. Premium à 19,99 €/mois, sans engagement.
+            Gratuit, sans carte bancaire. « Allergènes à jour » à 19,99 €/mois, sans engagement.
           </p>
         </section>
 
@@ -193,7 +193,7 @@ export default async function ProLandingPage() {
             Tout ce qu’il faut pour rayonner
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-center text-[15px] text-[var(--text2)]">
-            L’essentiel est gratuit. Le Premium garde vos allergènes à jour et traduit votre carte.
+            L’essentiel est gratuit. « Allergènes à jour » suit chaque changement de votre carte et la traduit.
           </p>
 
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -216,7 +216,7 @@ export default async function ProLandingPage() {
                 <span
                   className={
                     'mt-3 inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ' +
-                    (b.tag === 'Premium'
+                    (b.tag === 'Abonnement'
                       ? 'bg-[var(--primary-container)] text-[var(--primary)]'
                       : 'bg-[color-mix(in_srgb,var(--accent-success)_16%,transparent)] text-[var(--accent-success)]')
                   }
@@ -262,7 +262,7 @@ export default async function ProLandingPage() {
                 </h2>
                 <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--text2)]">
                   Fiche, menu numérique, QR de table, allergènes par plat et réponse aux avis :
-                  gratuits, sans carte bancaire ni limite de durée. Le Premium (19,99 €/mois, sans
+                  gratuits, sans carte bancaire ni limite de durée. L’abonnement « Allergènes à jour » (19,99 €/mois, sans
                   engagement) tient vos allergènes à jour quand votre carte change et traduit votre
                   carte en 5 langues.
                 </p>
@@ -275,7 +275,7 @@ export default async function ProLandingPage() {
               </div>
 
               <div>
-                <p className="mb-3 font-bold text-[var(--text)]">Avec le Premium, 19,99 €/mois</p>
+                <p className="mb-3 font-bold text-[var(--text)]">Avec « Allergènes à jour », 19,99 €/mois</p>
                 <ul className="space-y-2.5">
                   {PREMIUM_FEATURES.map((f) => (
                   <li key={f} className="flex items-start gap-2.5 text-[15px] text-[var(--text)]">

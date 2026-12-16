@@ -35,7 +35,7 @@ export async function POST(req: Request) {
 
   if (error) {
     if ((error.message ?? '').toUpperCase().includes('THEME_PREMIUM'))
-      return NextResponse.json({ error: "La personnalisation de l'apparence est réservée au forfait Premium." }, { status: 403 });
+      return NextResponse.json({ error: "La personnalisation de l'apparence est réservée aux abonnés « Allergènes à jour »." }, { status: 403 });
     return NextResponse.json({ error: 'Échec de la sauvegarde. Nouvelle tentative…' }, { status: 500 });
   }
   if (!count) return NextResponse.json({ error: 'Non autorisé.' }, { status: 403 });

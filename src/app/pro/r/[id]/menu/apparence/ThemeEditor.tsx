@@ -210,10 +210,10 @@ export default function ThemeEditor({
       <div className="space-y-6">
         {!premium ? (
           <div className="rounded-xl border border-[var(--primary)]/30 bg-[var(--primary-container)] p-4 text-sm">
-            <p className="font-bold text-[var(--primary)]">Personnalisation Premium</p>
+            <p className="font-bold text-[var(--primary)]">Personnalisation réservée aux abonnés</p>
             <p className="mt-1 text-[var(--text2)]">
               Le logo est inclus gratuitement — vous pouvez l&apos;ajouter dès maintenant.
-              L&apos;ambiance, la couleur et la police nécessitent le forfait Premium : votre menu
+              L&apos;ambiance, la couleur et la police nécessitent l’abonnement : votre menu
               reste sur l&apos;ambiance ivoire par défaut.
             </p>
           </div>
@@ -368,9 +368,9 @@ export default function ThemeEditor({
           <h3 className="text-sm font-bold text-[var(--text)]">Mes apparences</h3>
           <p className="mt-1 text-xs text-[var(--text3)]">
             {libMax === 1
-              ? 'Une apparence enregistrable sur la formule gratuite, cinq en Premium.'
+              ? 'Une apparence enregistrable sur la formule gratuite, cinq avec l’abonnement.'
               : 'Jusqu’à cinq apparences enregistrées.'}{' '}
-            Elles sont conservées même si votre Premium prend fin.
+            Elles sont conservées même si votre abonnement prend fin.
           </p>
 
           {library.length === 0 ? (
