@@ -15,6 +15,9 @@ import { pageview } from '@vercel/analytics';
  *   /top/burger/etape/devine-fini    a deviné le top d'un ami jusqu'au bout
  *   /top/burger/etape/envoi-score    a partagé son score
  *   /top/burger/etape/deuxieme-top   avait déjà fait un autre top
+ *   /duel                            arrivées sur le duel du jour
+ *   /duel/etape/vote                 a voté
+ *   /duel/etape/envoi                a partagé la question
  *
  * Liens de la famille : ajouter ?famille=1. Rien n'est compté sur ce navigateur,
  * et les liens partagés depuis là gardent la marque.
@@ -37,4 +40,9 @@ export function isUncounted(): boolean {
 export function countStep(plat: string, etape: Etape): void {
   if (isUncounted()) return;
   pageview({ route: `/top/[plat]/etape/${etape}`, path: `/top/${plat}/etape/${etape}` });
+}
+
+export function countDuel(etape: 'vote' | 'envoi'): void {
+  if (isUncounted()) return;
+  pageview({ route: `/duel/etape/${etape}`, path: `/duel/etape/${etape}` });
 }

@@ -389,9 +389,10 @@ export default async function proxy(req: NextRequest) {
     return response;
   }
 
-  // /top/<plat> — classement par duels (app/(top)), statique et sans donnée
-  // serveur : même traitement que /dish.
-  if (pathname.startsWith('/top/')) {
+  // /top/<plat> et /duel — jeux (app/(top)), statiques et sans donnée serveur :
+  // même traitement que /dish. /duel lit la base depuis le navigateur
+  // (connect-src, déjà ouvert à Supabase).
+  if (pathname.startsWith('/top/') || pathname === '/duel') {
     const response = NextResponse.next();
     response.headers.set('Content-Security-Policy', buildStaticCsp(isDev));
     return response;

@@ -352,7 +352,7 @@ export default function TopGame({
             </form>
           )}
 
-          <nav className={styles.others} aria-label="Autres tops">
+          <nav className={styles.others} aria-label="Autres jeux">
             {Object.values(PLATS)
               .filter((o) => o.slug !== plat)
               .map((o) => (
@@ -360,6 +360,7 @@ export default function TopGame({
                   Faire mon top {o.pluriel}
                 </a>
               ))}
+            <a href="/duel">Voter au duel du jour</a>
             <button className={styles.textBtn} onClick={restart}>
               Refaire celui-ci
             </button>

@@ -10,6 +10,7 @@ Ils lancent `next dev` en local **contre la base DEV** (jamais la prod :
 | `smoke.spec.ts` | `mobile` | accueil, page de connexion pro, carte d'un resto inconnu (404) |
 | `seo.spec.ts` | `mobile` | pages indexées (accueil, ville, ville + catégorie, catégorie, restaurant pris dans le sitemap, prix à Lyon, version anglaise) : statut, titre, canonique, hreflang, robots, contenu, **aucune erreur dans la page** ; adresses inconnues en 404 non indexées (sans consigne robots contradictoire) ; anciennes adresses redirigées ; `robots.txt` et sitemap sans page privée |
 | `pages.spec.ts` | `mobile` | lien d'un plat (`/dish`, deux stores, une seule tentative d'ouverture de l'appli), fiche restaurant partagée (`/restaurant/<id>`, 404 si inconnue), parrainage (`/join/<code>`), invitation de groupe (`/g/<code>`), confirmation d'email (`/auth/confirm`) ; toutes hors index |
+| `duel.spec.ts` | `mobile` | duel du jour (`/duel`) : vote, seuil de 30, refus (déjà voté, réseau plein, minuit passé), jour sans duel, panne, hors ligne, partage, balises. **Sans base** : les deux RPC sont interceptées par Playwright |
 | `menu.spec.ts` | `mobile` | carte publiée (`/menu/<id>`) ; note d'un plat **sans compte** |
 | `outing.spec.ts` | `mobile` | vote d'une sortie **sans compte** (`/s/<jeton>`), vu par le groupe ; lien inconnu (404) |
 | `pro.spec.ts` | `desktop` | connexion pro + **double authentification** : espace fermé avant le code, faux code refusé, bon code → tableau de bord ; mauvais mot de passe ; réponse à un avis ; plat ajouté visible sur la carte publique |
@@ -56,6 +57,10 @@ avec la clé anon).
 Turnstile, Stripe, SMTP, Upstash et la clé Google ne sont pas configurés en
 local : le code les désactive (ou refuse, pour Google), comme prévu pour un
 déploiement sans ces services.
+
+`top.spec.ts` et `duel.spec.ts` ne lisent aucune base. Pour les lancer sans le
+dépôt de l'appli, donner une adresse factice :
+`E2E_SUPABASE_URL=https://sans-base.supabase.co E2E_SUPABASE_ANON_KEY=factice npx playwright test --project=mobile duel top`.
 
 Si le serveur de développement se met à recharger la page en boucle après une
 modification de code pendant qu'il tourne, l'arrêter et relancer les tests

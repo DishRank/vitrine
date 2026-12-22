@@ -5,8 +5,9 @@ import TopAnalytics from './TopAnalytics';
 import '../globals.css';
 
 /**
- * Racine de /top/<plat> : « C'est quoi, ton top burgers ? ». Page de TEST (déc.
- * 2026) : FR seulement, hors index, hors sitemap, sans lien depuis le site.
+ * Racine de /top/<plat> (« C'est quoi, ton top burgers ? ») et de /duel (« Le
+ * duel du jour »). Pages de TEST (déc. 2026) : FR seulement, hors index, hors
+ * sitemap, sans lien depuis le site.
  * Hors de [locale] comme /s et /g, mais STATIQUE : aucune donnée serveur, donc
  * pas de nonce (CSP statique posée par le proxy, comme /dish).
  */

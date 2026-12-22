@@ -38,6 +38,8 @@ test('faire son top, le retrouver, y ajouter un burger', async ({ page }) => {
   await play(page, ['Smash', 'Whopper', 'Big Mac']);
   expect(await ranking(page)).toEqual(['Smash', 'Whopper', 'Big Mac']);
 
+  await expect(page.getByRole('link', { name: 'Voter au duel du jour' })).toHaveAttribute('href', '/duel');
+
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Mon top burgers' })).toBeVisible();
   await page.getByLabel('Le burger').fill('Giant');
