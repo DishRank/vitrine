@@ -65,7 +65,7 @@ export default function DuelDuJour() {
     } else if (!vote) {
       setMessage(navigator.onLine ? 'Ton vote n’est pas parti. Réessaie.' : 'Pas de réseau : ton vote n’est pas parti.');
     } else if (vote.raison === 'limite') {
-      setMessage('Trop de votes depuis ce réseau aujourd’hui. Essaie avec une autre connexion.');
+      setMessage('Trop de votes depuis ce réseau aujourd’hui..');
     } else {
       await charger();
       setMessage(vote.raison === 'ferme' ? 'Ce duel est terminé. Voici celui du jour.' : 'Tu avais déjà voté.');
