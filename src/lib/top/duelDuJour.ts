@@ -1,7 +1,7 @@
 import { getSupabaseBrowser } from '@/lib/supabaseBrowser';
 
 /**
- * « Le duel du jour » (/duel) : deux fonctions de la base (migration 221),
+ * « Le duel du jour » (/duel) : deux fonctions de la base (migrations 221, 223),
  * partagées avec l'appli.
  *
  * Appelées depuis le navigateur, comme les votes de sortie (lib/outing/client),
@@ -9,17 +9,18 @@ import { getSupabaseBrowser } from '@/lib/supabaseBrowser';
  * lue dans la requête. Derrière une route, tout le monde voterait depuis
  * l'adresse de notre serveur.
  *
- * La répartition du jour n'est jamais envoyée : seulement le nombre de votes.
+ * La part de chaque plat n'arrive qu'après son propre vote : avant, seulement le
+ * nombre de votes.
  */
 export type Choix = 'a' | 'b';
 
 type Deux = { id: string; day: string; a: string; b: string; votes: number };
-/** `pct_a` : null tant que le duel terminé n'a pas atteint le seuil. */
+/** `pct_a` : null si personne n'a voté. */
 export type Veille = Deux & { pct_a: number | null };
-export type Duel = Deux & { my_choice: Choix | null; seuil: number; veille: Veille | null };
+export type Duel = Deux & { my_choice: Choix | null; pct_a: number | null; veille: Veille | null };
 
 export type Lecture = Duel | 'aucun' | 'indisponible' | 'hors-ligne';
-export type Vote = { ok: boolean; raison: null | 'deja_vote' | 'ferme' | 'limite'; votes: number };
+export type Vote = { ok: boolean; raison: null | 'deja_vote' | 'ferme' | 'limite'; votes: number; pct_a?: number | null };
 
 const KEY = 'dr-duel-votant';
 const DELAI_MS = 8000;
@@ -74,6 +75,15 @@ export async function voter(duel: string, choix: Choix): Promise<Vote | null> {
 /** « Frangipane ou brioche des rois ? » */
 export const question = (d: Pick<Deux, 'a' | 'b'>) =>
   `${d.a} ou ${d.b.charAt(0).toLowerCase()}${d.b.slice(1)}\u00a0?`;
+
+/** « Comme la majorité » : ma place parmi les votants. */
+export function verdict(d: Pick<Duel, 'my_choice' | 'votes' | 'pct_a'>): string {
+  if (d.pct_a === null || !d.my_choice) return '';
+  const moi = d.my_choice === 'a' ? d.pct_a : 100 - d.pct_a;
+  if (d.votes <= 1) return 'Tu ouvres le bal.';
+  if (moi === 50) return 'Égalité parfaite.';
+  return moi > 50 ? 'Comme la majorité.' : 'À contre-courant.';
+}
 
 export const nbVotes = (n: number) => `${n} vote${n > 1 ? 's' : ''}`;
 

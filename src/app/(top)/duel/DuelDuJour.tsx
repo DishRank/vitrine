@@ -1,7 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/downloadLinks';
-import { estHier, lireDuel, nbVotes, question, voter, type Choix, type Duel, type Lecture } from '@/lib/top/duelDuJour';
+import { estHier, lireDuel, nbVotes, question, verdict, voter, type Choix, type Duel, type Lecture } from '@/lib/top/duelDuJour';
 import { countDuel, isUncounted } from '@/lib/top/mesure';
 import { COPIED, shareLink } from '@/lib/top/partage';
 import styles from '../top/[plat]/top.module.css';
@@ -59,13 +59,13 @@ export default function DuelDuJour() {
     const vote = await voter(duel.id, choix);
     if (vote?.ok) {
       lecture.current++; // une lecture partie avant le vote ne doit pas l'effacer
-      setEtat({ ...duel, my_choice: choix, votes: vote.votes });
+      setEtat({ ...duel, my_choice: choix, votes: vote.votes, pct_a: vote.pct_a ?? null });
       countDuel('vote');
       montrerTitre();
     } else if (!vote) {
       setMessage(navigator.onLine ? 'Ton vote n’est pas parti. Réessaie.' : 'Pas de réseau : ton vote n’est pas parti.');
     } else if (vote.raison === 'limite') {
-      setMessage('Trop de votes depuis ce réseau aujourd’hui..');
+      setMessage('Trop de votes depuis ce réseau aujourd’hui.');
     } else {
       await charger();
       setMessage(vote.raison === 'ferme' ? 'Ce duel est terminé. Voici celui du jour.' : 'Tu avais déjà voté.');
@@ -151,7 +151,6 @@ export default function DuelDuJour() {
     );
   }
 
-  const manque = etat.seuil - etat.votes;
   return (
     <main className={`${styles.page} ${styles.gold}`}>
       <div className={styles.wrap}>
@@ -161,15 +160,19 @@ export default function DuelDuJour() {
         <ul className={duelStyles.choices}>
           {COTES.map((c) => (
             <li key={c} className={etat.my_choice === c ? duelStyles.mine : undefined}>
+              {etat.pct_a !== null && (
+                <span className={duelStyles.fill} style={{ width: `${c === 'a' ? etat.pct_a : 100 - etat.pct_a}%` }} />
+              )}
               <strong>{etat[c]}</strong>
-              {etat.my_choice === c && <span>Ton vote</span>}
+              {etat.my_choice === c && <span className={duelStyles.tag}>Ton vote</span>}
+              {etat.pct_a !== null && (
+                <b className={styles.display}>{c === 'a' ? etat.pct_a : 100 - etat.pct_a} %</b>
+              )}
             </li>
           ))}
         </ul>
         <p className={styles.verdict}>
-          {manque > 0
-            ? `Encore ${nbVotes(manque)} pour avoir un résultat demain.`
-            : `${nbVotes(etat.votes)}. Résultat demain.`}
+          {`${verdict(etat)} ${nbVotes(etat.votes)}, ouvert jusqu’à minuit.`.trim()}
         </p>
         <div className={styles.share}>
           <button className={styles.primary} onClick={() => partager(etat)}>
@@ -192,32 +195,25 @@ export default function DuelDuJour() {
   );
 }
 
-/** Le dernier duel terminé : pourcentages, ou le nombre de votes sous le seuil. */
+/** Le dernier duel terminé, s'il a eu des votes. */
 function Resultat({ duel }: { duel: Duel }) {
   const v = duel.veille!;
+  if (v.pct_a === null) return null;
   return (
     <section className={duelStyles.result} aria-labelledby="veille">
       <h2 id="veille">
         {estHier(duel, v) ? 'Hier' : 'Dernier duel'} : {question(v)}
       </h2>
-      {v.pct_a === null ? (
-        <p>
-          {nbVotes(v.votes)}. Il en fallait {duel.seuil} pour donner un résultat.
-        </p>
-      ) : (
-        <>
-          <ul>
-            {([[v.a, v.pct_a], [v.b, 100 - v.pct_a]] as const).map(([plat, pct]) => (
-              <li key={plat}>
-                <span>{plat}</span>
-                <strong className={styles.display}>{pct} %</strong>
-                <span className={duelStyles.bar} style={{ width: `${pct}%` }} />
-              </li>
-            ))}
-          </ul>
-          <p>{nbVotes(v.votes)}</p>
-        </>
-      )}
+      <ul>
+        {([[v.a, v.pct_a], [v.b, 100 - v.pct_a]] as const).map(([plat, pct]) => (
+          <li key={plat}>
+            <span>{plat}</span>
+            <strong className={styles.display}>{pct} %</strong>
+            <span className={duelStyles.bar} style={{ width: `${pct}%` }} />
+          </li>
+        ))}
+      </ul>
+      <p>{nbVotes(v.votes)}</p>
     </section>
   );
 }

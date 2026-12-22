@@ -7,7 +7,7 @@ import DuelDuJour from './DuelDuJour';
  * image restent donc génériques.
  */
 const title = 'Le duel du jour';
-const description = 'Une question par jour entre deux plats. Tu votes, le résultat tombe demain. Sans compte.';
+const description = 'Une question par jour entre deux plats. Tu votes, tu vois ce que les autres ont choisi. Sans compte.';
 
 export const metadata: Metadata = {
   title,

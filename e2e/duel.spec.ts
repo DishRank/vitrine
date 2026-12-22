@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import { watchPageErrors } from './helpers/pageErrors';
 
 /**
- * /duel : le duel du jour. Les deux fonctions de la base (migration 221) sont
+ * /duel : le duel du jour. Les deux fonctions de la base (migrations 221, 223) sont
  * jouées ici, par interception réseau : rien ne part vers une vraie base, et le
  * site n'embarque aucune donnée de démonstration.
  */
@@ -15,7 +15,7 @@ const DUEL = {
   b: 'Brioche des rois',
   my_choice: null as Choix | null,
   votes: 6,
-  seuil: 30,
+  pct_a: null as number | null,
   veille: VEILLE as typeof VEILLE | null,
 };
 type Duel = typeof DUEL;
@@ -45,7 +45,8 @@ async function fakeBase(page: Page, duel: Duel | null = DUEL) {
     if (base.refus || !d) return answer(route, { ok: false, raison: base.refus, votes: d?.votes ?? 0 });
     d.my_choice = vote.p_choice;
     d.votes += 1;
-    return answer(route, { ok: true, raison: null, votes: d.votes });
+    d.pct_a = 43;
+    return answer(route, { ok: true, raison: null, votes: d.votes, pct_a: d.pct_a });
   });
   return base;
 }
@@ -62,7 +63,7 @@ test.afterEach(() => {
   expect(errors, 'erreurs dans la page').toEqual([]);
 });
 
-test('voter d’un tap, voir le résultat d’hier, retrouver son vote', async ({ page }) => {
+test('voter d’un tap, voir la part de chacun et le résultat d’hier, retrouver son vote', async ({ page }) => {
   const base = await fakeBase(page);
   await page.goto('/duel');
   await expect(before(page)).toBeVisible();
@@ -71,6 +72,8 @@ test('voter d’un tap, voir le résultat d’hier, retrouver son vote', async (
   await expect(page.getByRole('heading', { name: 'Hier : Pâtes carbonara ou pâtes bolognaise ?' })).toBeVisible();
   await expect(page.getByText('61 %')).toBeVisible();
   await expect(page.getByText('39 %')).toBeVisible();
+  // La part du jour ne se voit pas avant d'avoir voté.
+  await expect(page.getByText('43 %')).toHaveCount(0);
   // Aucun identifiant tant qu'on n'a pas voté.
   expect(base.lectures.every((v) => v === null)).toBe(true);
   expect(await page.evaluate(() => localStorage.getItem('dr-duel-votant'))).toBeNull();
@@ -78,7 +81,9 @@ test('voter d’un tap, voir le résultat d’hier, retrouver son vote', async (
   await side(page, 'Brioche des rois').click();
   await expect(after(page)).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: 'Ton vote' })).toContainText('Brioche des rois');
-  await expect(page.getByText('Encore 23 votes pour avoir un résultat demain.')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Ton vote' })).toContainText('57 %');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Frangipane' })).toContainText('43 %');
+  await expect(page.getByText('Comme la majorité. 7 votes, ouvert jusqu’à minuit.')).toBeVisible();
   expect(base.votes).toEqual([{ p_duel: 'd-2', p_choice: 'b', p_voter: expect.stringMatching(/^[0-9a-f]{32}$/) }]);
 
   await page.reload();
@@ -86,14 +91,18 @@ test('voter d’un tap, voir le résultat d’hier, retrouver son vote', async (
   expect(base.lectures.at(-1)).toBe(base.votes[0].p_voter);
 });
 
-test('seuil : 30 votes aujourd’hui, moins de 30 hier', async ({ page }) => {
-  await fakeBase(page, { ...DUEL, my_choice: 'a', votes: 30, veille: { ...VEILLE, day: '2027-01-04', votes: 29, pct_a: null } });
+test('minoritaire, et un dernier duel qui ne date pas d’hier', async ({ page }) => {
+  await fakeBase(page, { ...DUEL, my_choice: 'a', votes: 30, pct_a: 20, veille: { ...VEILLE, day: '2027-01-04' } });
   await page.goto('/duel');
-  await expect(page.getByText('30 votes. Résultat demain.')).toBeVisible();
-  // Pas de duel la veille : on ne dit pas « hier ».
+  await expect(page.getByText('À contre-courant. 30 votes, ouvert jusqu’à minuit.')).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Dernier duel : Pâtes carbonara/ })).toBeVisible();
-  await expect(page.getByText('29 votes. Il en fallait 30 pour donner un résultat.')).toBeVisible();
-  await expect(page.locator('main')).not.toContainText('%');
+});
+
+test('personne n’a voté la veille : pas de résultat affiché', async ({ page }) => {
+  await fakeBase(page, { ...DUEL, veille: { ...VEILLE, votes: 0, pct_a: null } });
+  await page.goto('/duel');
+  await expect(side(page, 'Frangipane')).toBeEnabled();
+  await expect(page.locator('main')).not.toContainText('Pâtes');
 });
 
 test('premier duel, aucun vote', async ({ page }) => {
@@ -102,7 +111,7 @@ test('premier duel, aucun vote', async ({ page }) => {
   await expect(side(page, 'Frangipane')).toBeEnabled();
   await expect(page.getByText(/vote/)).toHaveCount(0);
   await side(page, 'Frangipane').click();
-  await expect(page.getByText('Encore 29 votes pour avoir un résultat demain.')).toBeVisible();
+  await expect(page.getByText('Tu ouvres le bal. 1 vote, ouvert jusqu’à minuit.')).toBeVisible();
 });
 
 test('vote refusé : déjà voté, réseau plein, duel terminé', async ({ page }) => {
