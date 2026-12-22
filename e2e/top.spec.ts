@@ -71,6 +71,32 @@ test('lien abîmé : on peut quand même jouer', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /ton top burgers/ })).toBeVisible();
 });
 
+test('devine mon top : jouer, voir son score, puis faire le sien', async ({ page }) => {
+  const order = ['Whopper', 'Giant', 'Big Mac'];
+  const lea = { by: 'Inès', dishes: order.map((name) => ({ name, place: '' })) };
+  await page.goto(`/top/burger/devine#${encodeTop(lea)}`);
+  await expect(page.getByRole('heading', { name: 'Devine le top burgers d’Inès' })).toBeVisible();
+  await expect(page.getByText('Whopper')).toHaveCount(0);
+  await page.getByRole('button', { name: 'C’est parti' }).click();
+  // Deux bonnes réponses, puis une fausse.
+  for (let i = 0; i < 3; i++) {
+    await expect(page.getByText(`${i + 1} sur 3`)).toBeVisible();
+    const names = await page.locator('[class*=sideName]').allTextContents();
+    const right = order.indexOf(names[0]) < order.indexOf(names[1]) ? 0 : 1;
+    await page.locator('[class*=sideName]').nth(i < 2 ? right : 1 - right).click();
+  }
+  await expect(page.getByRole('heading', { name: '2 sur 3' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ton erreur' })).toBeVisible();
+  expect(await page.locator('ol strong').allTextContents()).toEqual(order);
+  await page.getByRole('button', { name: 'Faire deviner le mien' }).click();
+  await expect(page.getByRole('heading', { name: /ton top burgers/ })).toBeVisible();
+  for (const name of order) await page.getByRole('button', { name: new RegExp(name) }).click();
+  await page.getByRole('button', { name: 'Départager mes 3 burgers' }).click();
+  await play(page, order);
+  await expect(page.getByRole('heading', { name: 'Inès et toi, d’accord sur tout' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Faire deviner mon top' })).toBeVisible();
+});
+
 test('plat inconnu : 404', async ({ page }) => {
   expect((await page.goto('/top/soupe'))?.status()).toBe(404);
 });

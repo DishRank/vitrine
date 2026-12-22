@@ -15,10 +15,14 @@ import {
   type Dish,
   type Round,
 } from '@/lib/top/duels';
+import { de } from '@/lib/top/devine';
 import { drawTopImage } from '@/lib/top/image';
 import { cleanText, decodeTop, encodeTop, MAX_BY, MAX_NAME, type SharedTop } from '@/lib/top/lien';
 import { countStep, isUncounted } from '@/lib/top/mesure';
+import { COPIED, shareLink } from '@/lib/top/partage';
 import { PLATS } from '@/lib/top/plats';
+import DuelScreen from './DuelScreen';
+import Ranking from './Ranking';
 import styles from './top.module.css';
 
 type Step = 'friend' | 'pick' | 'duel' | 'top';
@@ -43,10 +47,22 @@ function save(plat: string, top: SharedTop) {
 
 const ordinal = (n: number, feminin: boolean) => (n === 1 ? (feminin ? '1re' : '1er') : `${n}e`);
 
-export default function TopGame({ plat, fromFriend }: { plat: string; fromFriend: boolean }) {
+/**
+ * `fromFriend` : le top d'un ami est dans le fragment. `skipIntro` : il vient
+ * d'être montré (fin de « Devine mon top »), on passe directement au sien.
+ */
+export default function TopGame({
+  plat,
+  fromFriend,
+  skipIntro = false,
+}: {
+  plat: string;
+  fromFriend: boolean;
+  skipIntro?: boolean;
+}) {
   const p = PLATS[plat];
   const e = p.feminin ? 'e' : '';
-  const [step, setStep] = useState<Step>(fromFriend ? 'friend' : 'pick');
+  const [step, setStep] = useState<Step>(fromFriend && !skipIntro ? 'friend' : 'pick');
   const [friend, setFriend] = useState<SharedTop | null>(null);
   const [ready, setReady] = useState(false);
   const [options, setOptions] = useState<Dish[]>(() => p.idees.map(([name, place]) => ({ name, place })));
@@ -71,8 +87,10 @@ export default function TopGame({ plat, fromFriend }: { plat: string; fromFriend
       if (shared) {
         // Les plats de l'ami d'abord : sans plat en commun, rien à comparer.
         setOptions((prev) => [...shared.dishes, ...prev.filter((o) => !shared.dishes.some((d) => sameDish(d, o)))]);
+      }
+      if (shared && !skipIntro) {
         setStep('friend');
-      } else if (saved && !fromFriend) {
+      } else if (saved && (!fromFriend || skipIntro)) {
         setStep('top');
       }
       setReady(true);
@@ -80,7 +98,7 @@ export default function TopGame({ plat, fromFriend }: { plat: string; fromFriend
     load();
     window.addEventListener('hashchange', load);
     return () => window.removeEventListener('hashchange', load);
-  }, [plat, fromFriend]);
+  }, [plat, fromFriend, skipIntro]);
 
   const go = (next: Step) => {
     setMessage('');
@@ -171,28 +189,16 @@ export default function TopGame({ plat, fromFriend }: { plat: string; fromFriend
     go('pick');
   };
 
-  const shareUrl = () =>
-    `${window.location.origin}/top/${plat}/ami${isUncounted() ? '?famille=1' : ''}#${encodeTop({ by, dishes: top })}`;
-
-  const send = async () => {
-    const url = shareUrl();
-    const text = `Mon top ${p.pluriel} : ${top.slice(0, 3).map((d, i) => `${i + 1}. ${d.name}`).join(', ')}. Pas d’accord ? Fais le tien :`;
-    if (navigator.share) {
-      try {
-        await navigator.share({ text, url });
-        countStep(plat, 'envoi');
-        return;
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') return;
-      }
-    }
-    try {
-      await navigator.clipboard.writeText(`${text} ${url}`);
-      countStep(plat, 'envoi');
-      setMessage('Lien copié. Colle-le dans ta conversation.');
-    } catch {
-      window.prompt('Copie ce lien :', url);
-    }
+  const send = async (kind: 'ami' | 'devine') => {
+    const url = `${window.location.origin}/top/${plat}/${kind}${isUncounted() ? '?famille=1' : ''}#${encodeTop({ by, dishes: top })}`;
+    const podium = top.slice(0, 3).map((d, i) => `${i + 1}. ${d.name}`).join(', ');
+    const text =
+      kind === 'devine'
+        ? `Tu crois me connaître\u00a0? Devine mon top ${p.pluriel}\u00a0:`
+        : `Mon top ${p.pluriel}\u00a0: ${podium}. Pas d’accord\u00a0? Fais le tien\u00a0:`;
+    const result = await shareLink(text, url);
+    if (result === 'partage' || result === 'copie') countStep(plat, kind === 'devine' ? 'envoi-devine' : 'envoi');
+    if (result === 'copie') setMessage(COPIED);
   };
 
   const sendImage = async () => {
@@ -250,36 +256,22 @@ export default function TopGame({ plat, fromFriend }: { plat: string; fromFriend
     const placed = round.ranked.length;
     const total = placed + round.queue.length;
     return (
-      <main className={`${styles.page} ${styles.dark}`}>
-        <div className={styles.duelWrap}>
-          <div className={styles.duelHead}>
-            <button className={styles.textBtn} onClick={undo}>
-              Retour
-            </button>
-            <progress className={styles.progress} value={placed} max={total} aria-label="Plats classés" />
-            <span className={styles.count}>
-              {placed} sur {total}
-            </span>
-          </div>
-          <h1 ref={titleRef} tabIndex={-1} className={`${styles.display} ${styles.question}`}>
-            {adding ? `${p.feminin ? 'Elle' : 'Il'} se place où ?` : `${p.feminin ? 'Laquelle' : 'Lequel'} était ${p.feminin ? 'la meilleure' : 'le meilleur'} ?`}
-          </h1>
-          <div className={styles.duel} key={`${round.queue.length}-${round.lo}-${round.hi}`}>
-            {duel.map((d, i) => (
-              <button key={i} className={`${styles.side} ${i ? styles.sideB : styles.sideA}`} onClick={() => choose(i === 0)}>
-                <span className={`${styles.display} ${styles.sideName}`}>{d.name}</span>
-                {d.place && <span className={styles.sidePlace}>{d.place}</span>}
-              </button>
-            ))}
-            <span className={`${styles.display} ${styles.or}`} aria-hidden="true">
-              ou
-            </span>
-          </div>
-          <button className={styles.textBtn} onClick={() => choose(false)}>
-            Je ne sais plus
-          </button>
-        </div>
-      </main>
+      <DuelScreen
+        id={`${round.queue.length}-${round.lo}-${round.hi}`}
+        question={
+          adding
+            ? `${p.feminin ? 'Elle' : 'Il'} se place où\u00a0?`
+            : `${p.feminin ? 'Laquelle était la meilleure' : 'Lequel était le meilleur'}\u00a0?`
+        }
+        pair={duel}
+        value={placed}
+        total={total}
+        progressLabel="Plats classés"
+        titleRef={titleRef}
+        onChoose={(side) => choose(side === 0)}
+        onBack={undo}
+        onSkip={() => choose(false)}
+      />
     );
   }
 
@@ -290,17 +282,7 @@ export default function TopGame({ plat, fromFriend }: { plat: string; fromFriend
           <h1 ref={titleRef} tabIndex={-1} className={`${styles.display} ${styles.title}`}>
             Mon top {p.pluriel}
           </h1>
-          <ol className={styles.ranking}>
-            {top.map((d, i) => (
-              <li key={i} className={i ? undefined : styles.first}>
-                <span className={`${styles.display} ${styles.rank}`}>{i + 1}</span>
-                <span className={styles.dish}>
-                  <strong>{d.name}</strong>
-                  {d.place && <span>{d.place}</span>}
-                </span>
-              </li>
-            ))}
-          </ol>
+          <Ranking dishes={top} />
 
           {friend && (
             <section className={styles.versus} aria-labelledby="versus">
@@ -336,7 +318,7 @@ export default function TopGame({ plat, fromFriend }: { plat: string; fromFriend
 
           <div className={styles.share}>
             <label className={styles.field}>
-              <span>Ton prénom, pour tes potes (facultatif)</span>
+              <span>Ton prénom, pour qu’on sache à qui est ce top</span>
               <input
                 value={by}
                 maxLength={MAX_BY}
@@ -349,10 +331,13 @@ export default function TopGame({ plat, fromFriend }: { plat: string; fromFriend
                 }}
               />
             </label>
-            <button className={styles.primary} onClick={send}>
-              {friend ? `Renvoyer mon top` : 'Envoyer à un ami'}
+            <button className={styles.primary} onClick={() => send('devine')}>
+              Faire deviner mon top
             </button>
-            <button className={styles.secondary} onClick={sendImage}>
+            <button className={styles.secondary} onClick={() => send('ami')}>
+              Montrer mon top
+            </button>
+            <button className={`${styles.textBtn} ${styles.center}`} onClick={sendImage}>
               Récupérer l’image
             </button>
             {live}
@@ -396,20 +381,10 @@ export default function TopGame({ plat, fromFriend }: { plat: string; fromFriend
       <main className={`${styles.page} ${styles.gold}`}>
         <div className={styles.wrap}>
           <h1 ref={titleRef} tabIndex={-1} className={`${styles.display} ${styles.title}`}>
-            {friend?.by ? `Le top ${p.pluriel} de ${friend.by}` : friend || !ready ? `Son top ${p.pluriel}` : 'Ce lien est incomplet'}
+            {friend?.by ? `Le top ${p.pluriel} ${de(friend.by)}` : friend || !ready ? `Son top ${p.pluriel}` : 'Ce lien est incomplet'}
           </h1>
           {friend ? (
-            <ol className={styles.ranking}>
-              {friend.dishes.map((d, i) => (
-                <li key={i} className={i ? undefined : styles.first}>
-                  <span className={`${styles.display} ${styles.rank}`}>{i + 1}</span>
-                  <span className={styles.dish}>
-                    <strong>{d.name}</strong>
-                    {d.place && <span>{d.place}</span>}
-                  </span>
-                </li>
-              ))}
-            </ol>
+            <Ranking dishes={friend.dishes} />
           ) : (
             ready && <p className={styles.lede}>Le top de ton ami n’est pas dedans. Tu peux quand même faire le tien.</p>
           )}

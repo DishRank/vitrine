@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { answer, biggestGap, compareTops, currentDuel, insertRound, isDone, sameDish, startRound, type Dish } from '../src/lib/top/duels';
+import { countRight, de, makeQuestions, verdict } from '../src/lib/top/devine';
 import { decodeTop, encodeTop } from '../src/lib/top/lien';
 
 /** Duels, comparaison et lien partagé de /top/<plat> : fonctions pures. */
@@ -54,4 +55,30 @@ test('lien : aller-retour, et contenu douteux refusé ou raccourci', () => {
   }
   const long = decodeTop(encodeTop({ by: 'x'.repeat(99), dishes: Array.from({ length: 15 }, () => d('y'.repeat(99))) }))!;
   expect([long.by.length, long.dishes.length, long.dishes[0].name.length]).toEqual([20, 10, 40]);
+});
+
+test('devine : paires uniques, corrigé juste, tirage stable, des deux côtés', () => {
+  for (const n of [3, 4, 5, 10]) {
+    const dishes = Array.from({ length: n }, (_, i) => d(String(i)));
+    const qs = makeQuestions(dishes, 'graine');
+    expect(qs).toEqual(makeQuestions(dishes, 'graine'));
+    expect(qs).toHaveLength(Math.min(8, (n * (n - 1)) / 2));
+    expect(new Set(qs.map((q) => q.pair.map((x) => x.name).sort().join('-'))).size).toBe(qs.length);
+    for (const q of qs) expect(Number(q.pair[q.correct].name)).toBeLessThan(Number(q.pair[1 - q.correct].name));
+    expect(countRight(qs, qs.map((q) => q.correct))).toBe(qs.length);
+    expect(countRight(qs, qs.map((q) => 1 - q.correct))).toBe(0);
+  }
+  let first = 0;
+  let all = 0;
+  for (let s = 0; s < 200; s++) for (const q of makeQuestions([d('0'), d('1'), d('2')], `g${s}`)) { all++; first += q.correct === 0 ? 1 : 0; }
+  expect(first / all).toBeGreaterThan(0.4);
+  expect(first / all).toBeLessThan(0.6);
+});
+
+test('devine : la moitié n’est pas un bon score ; élision du prénom', () => {
+  expect(verdict(8, 8, 'Léa')).toBe('Tu connais Léa par cœur.');
+  expect(verdict(6, 8, 'Léa')).toBe('Tu connais bien Léa.');
+  expect(verdict(5, 8, 'Léa')).toBe('Tu connais un peu Léa.');
+  expect(verdict(4, 8, 'Léa')).toMatch(/au sort/);
+  expect([de('Léa'), de('Inès'), de('Éva')]).toEqual(['de Léa', 'd’Inès', 'd’Éva']);
 });

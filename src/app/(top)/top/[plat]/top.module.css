@@ -471,6 +471,39 @@
   color: inherit;
 }
 
+/* ── Devine mon top ──────────────────────────────────────────────────────── */
+.score {
+  margin: 0;
+  font-size: clamp(96px, 30vw, 170px);
+  line-height: 0.86;
+}
+.verdict {
+  margin: 16px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.wrong {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+.wrong li {
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.wrong li + li {
+  border-top: 1px solid #57443a;
+}
+.reveal {
+  margin: 36px 0 -8px;
+  font-size: 32px;
+  line-height: 1.02;
+}
+.center {
+  text-align: center;
+}
+
 .page :focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 3px;
