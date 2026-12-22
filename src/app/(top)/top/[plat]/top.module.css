@@ -1,0 +1,484 @@
+/*
+ * /top/<plat> — jeu de duels, mobile d'abord. Style affiche de dishrank.fr :
+ * crème pour choisir, espresso pour les duels, moutarde pour le résultat.
+ * Couleurs fixes (pas de thème sombre) : ce sont des affiches.
+ */
+.page {
+  --paprika: #c2452d;
+  --gold: #e9a92b;
+  --ink: #23160f;
+  --cream: #faf4ea;
+  --soft: #6b5546;
+  min-height: 100dvh;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-outfit), -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.gold {
+  background: var(--gold);
+  --soft: #4a2f14;
+}
+.dark {
+  background: var(--ink);
+  color: #fff;
+}
+.wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 36px 20px 48px;
+}
+.display {
+  font-family: var(--font-display), var(--font-outfit), sans-serif;
+  font-stretch: 75%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.title {
+  margin: 0;
+  font-size: clamp(50px, 15vw, 76px);
+  line-height: 0.94;
+  overflow-wrap: anywhere;
+}
+.page h1:focus {
+  outline: none;
+}
+.lede {
+  margin: 14px 0 0;
+}
+.small {
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+}
+
+/* ── Choisir ─────────────────────────────────────────────────────────────── */
+.form .listTitle {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+}
+.picking {
+  padding-bottom: 130px;
+}
+.form,
+.more {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 24px;
+}
+.field {
+  display: grid;
+  gap: 5px;
+  align-content: end;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.field input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1.5px solid #cdbba6;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+}
+.field input::placeholder {
+  color: #81705f;
+  opacity: 1;
+}
+.gold .field input {
+  border-color: transparent;
+}
+.add {
+  grid-column: 1 / -1;
+  min-height: 50px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+}
+.message {
+  min-height: 24px;
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.listTitle {
+  margin: 28px 0 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.options li {
+  display: grid;
+}
+.options button {
+  min-height: 68px;
+  padding: 10px 14px;
+  border: 1.5px solid #dccdb9;
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.options strong,
+.options span,
+.dish strong,
+.dish span {
+  display: block;
+}
+.options strong {
+  font-weight: 600;
+}
+.options span {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.options button[aria-pressed='true'] {
+  background: var(--paprika);
+  border-color: var(--paprika);
+  color: #fff;
+}
+.options button[aria-pressed='true'] span {
+  color: #fff;
+}
+.bar {
+  /* fixed, pas sticky : globals.css met overflow-x sur html ET body, ce qui casse sticky. */
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
+  background: var(--cream);
+  border-top: 1px solid #e3d6c4;
+}
+.bar .primary {
+  display: block;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* ── Boutons ─────────────────────────────────────────────────────────────── */
+.primary,
+.secondary {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  border-radius: 16px;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+}
+.primary {
+  border: 0;
+  background: var(--paprika);
+  color: #fff;
+}
+.primary:disabled {
+  background: #e3d6c4;
+  color: #5d4b3d;
+}
+.secondary {
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+}
+.textBtn {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+/* ── Duel ────────────────────────────────────────────────────────────────── */
+.duelWrap {
+  max-width: 760px;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 14px 16px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+.duelWrap > .textBtn {
+  align-self: center;
+  margin-top: 8px;
+  padding: 0 20px;
+}
+.duelHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.progress {
+  flex: 1;
+  min-width: 0;
+  height: 6px;
+  appearance: none;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: #57443a;
+}
+.progress::-webkit-progress-bar {
+  background: #57443a;
+}
+.progress::-webkit-progress-value {
+  background: var(--gold);
+  transition: inline-size 0.25s ease;
+}
+.progress::-moz-progress-bar {
+  background: var(--gold);
+}
+.count {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.question {
+  margin: 10px 0 14px;
+  font-size: clamp(36px, 10vw, 54px);
+  line-height: 1;
+}
+.duel {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 10px;
+  animation: enter 0.22s ease-out;
+}
+.side {
+  min-height: 150px;
+  padding: 20px;
+  border: 0;
+  border-radius: 24px;
+  font: inherit;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 0;
+  transition: transform 0.12s ease;
+}
+.side:active {
+  transform: scale(0.985);
+}
+.sideA {
+  background: var(--paprika);
+  color: #fff;
+  justify-content: flex-start;
+}
+.sideB {
+  background: var(--gold);
+  color: var(--ink);
+}
+.sideName {
+  font-size: clamp(42px, 13vw, 72px);
+  line-height: 0.94;
+  overflow-wrap: anywhere;
+}
+.sidePlace {
+  margin-top: 8px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.or {
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  width: 62px;
+  height: 62px;
+  margin-top: -31px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
+  font-size: 26px;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ── Résultat ────────────────────────────────────────────────────────────── */
+.ranking {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+.ranking li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 4px;
+  border-bottom: 1.5px solid var(--ink);
+}
+.ranking .first {
+  margin-bottom: 6px;
+  padding: 18px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--paprika);
+  color: #fff;
+}
+.rank {
+  flex: none;
+  width: 38px;
+  font-size: 36px;
+  line-height: 1;
+}
+.first .rank {
+  width: 48px;
+  font-size: 84px;
+}
+.dish {
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.dish strong {
+  font-size: 18px;
+  font-weight: 600;
+}
+.first .dish strong {
+  font-size: 25px;
+}
+.dish span {
+  font-size: 15px;
+  color: var(--soft);
+}
+.first .dish span {
+  color: #fff;
+}
+.share {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+}
+.share h2,
+.more h2,
+.versus h2 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.02;
+}
+.share .message {
+  margin: 0;
+  text-align: center;
+}
+.versus {
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: #fff;
+}
+.versus table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+}
+.versus th,
+.versus td {
+  padding: 10px 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.versus thead th {
+  font-size: 14px;
+  font-weight: 500;
+}
+.versus tbody tr {
+  border-top: 1px solid #57443a;
+}
+.versus tbody th {
+  font-weight: 600;
+}
+.versus td {
+  font-weight: 700;
+}
+.versus td,
+.versus thead th + th {
+  width: 64px;
+  text-align: center;
+}
+.versus td:last-child {
+  color: var(--gold);
+}
+.more {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1.5px solid var(--ink);
+}
+.more h2 {
+  grid-column: 1 / -1;
+}
+.others {
+  display: grid;
+  margin-top: 28px;
+}
+.others a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: inherit;
+  text-underline-offset: 4px;
+  text-decoration: underline;
+}
+.foot {
+  margin-top: 28px;
+  font-size: 15px;
+}
+.foot p {
+  margin: 0;
+}
+.foot a {
+  display: inline-block;
+  padding: 10px 14px 10px 0;
+  font-weight: 600;
+  color: inherit;
+}
+
+.page :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::-webkit-progress-value {
+    animation: none !important;
+    transition: none !important;
+  }
+}

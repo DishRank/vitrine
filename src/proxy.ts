@@ -113,10 +113,14 @@ const supabaseConnect = (isDev: boolean) =>
     ? `${SUPABASE_CONNECT} ${SUPABASE_CONNECT_WS} https://*.supabase.co wss://*.supabase.co`
     : `${SUPABASE_CONNECT} ${SUPABASE_CONNECT_WS}`;
 
+// En dev, Web Analytics charge son script de débogage depuis va.vercel-scripts.com
+// (en prod : /_vercel/insights, même origine). Sans lui, erreur CSP à chaque page.
+const DEV_SCRIPT_SRC = " 'unsafe-eval' https://va.vercel-scripts.com";
+
 function buildStaticCsp(isDev: boolean): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'unsafe-inline'${isDev ? DEV_SCRIPT_SRC : ''}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
     "img-src 'self' https: data:",
@@ -141,7 +145,7 @@ function buildStaticCsp(isDev: boolean): string {
 function buildPublicCsp(isDev: boolean): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isDev ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'unsafe-inline' https://www.googletagmanager.com${isDev ? DEV_SCRIPT_SRC : ''}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net",
     "img-src 'self' https: data:",
@@ -380,6 +384,14 @@ export default async function proxy(req: NextRequest) {
   // bloquerait les chunks → React ne s'hydraterait jamais (spinner infini de
   // "Vérification en cours"). On lui sert donc la CSP statique sans nonce.
   if (pathname === '/auth/confirm') {
+    const response = NextResponse.next();
+    response.headers.set('Content-Security-Policy', buildStaticCsp(isDev));
+    return response;
+  }
+
+  // /top/<plat> — classement par duels (app/(top)), statique et sans donnée
+  // serveur : même traitement que /dish.
+  if (pathname.startsWith('/top/')) {
     const response = NextResponse.next();
     response.headers.set('Content-Security-Policy', buildStaticCsp(isDev));
     return response;
