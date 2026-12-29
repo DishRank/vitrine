@@ -25,7 +25,15 @@ import {
 import { cityFromSlug } from './slug';
 
 export type RestaurantPageData =
-  | { kind: 'notes'; allCities: string[]; cityName: string; restaurant: RestaurantRow; dishes: DishRow[] }
+  // `menus` vide = pas de carte à montrer sous les plats notés.
+  | {
+      kind: 'notes';
+      allCities: string[];
+      cityName: string;
+      restaurant: RestaurantRow;
+      dishes: DishRow[];
+      menus: MenuTree[];
+    }
   | { kind: 'carte'; allCities: string[]; cityName: string; restaurant: RestaurantRow; menus: MenuTree[] };
 
 /** `null` = la fiche n'existe pas (404). Lève si la base ne répond pas (500). */
@@ -38,15 +46,18 @@ export const resolveRestaurantPage = cache(
     const restaurant = await fetchRestaurantBySlug(cityName, restoSlug);
     if (!restaurant) return null;
 
-    // Tous les plats notés (avec ou sans photo) : stats, moyenne, JSON-LD.
-    const dishes = await fetchDishesForRestaurant(restaurant.id);
-    if (dishes.length > 0) return { kind: 'notes', allCities, cityName, restaurant, dishes };
+    // La carte, seulement dans les villes du pilote et au-delà du seuil de plats
+    // (lib/menuOnly, partagé avec le sitemap).
+    const carte = estVilleCarte(cityName) ? await fetchMenuTree(restaurant.id) : [];
+    const menus = compterPlats(carte) >= MIN_PLATS_CARTE ? carte : [];
 
-    // Aucun plat noté : fiche « carte relevée », seulement dans les villes du pilote et
-    // au-delà du seuil de plats (lib/menuOnly, partagé avec le sitemap).
-    if (!estVilleCarte(cityName)) return null;
-    const menus = await fetchMenuTree(restaurant.id);
-    if (compterPlats(menus) < MIN_PLATS_CARTE) return null;
+    // Tous les plats notés (avec ou sans photo) : stats, moyenne, JSON-LD. La carte reste
+    // affichée dessous : un premier avis ne doit pas la faire disparaître de la fiche.
+    const dishes = await fetchDishesForRestaurant(restaurant.id);
+    if (dishes.length > 0) return { kind: 'notes', allCities, cityName, restaurant, dishes, menus };
+
+    // Aucun plat noté : fiche « carte relevée », ou rien.
+    if (menus.length === 0) return null;
     return { kind: 'carte', allCities, cityName, restaurant, menus };
   },
 );

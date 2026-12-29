@@ -1,6 +1,6 @@
 'use client';
 import { useState, useRef, useEffect, useTransition } from 'react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter, usePathname } from '@/i18n/navigation';
 
 const LOCALES = [
@@ -28,6 +28,7 @@ const DROPDOWN_ANIM_MS = 180;
 
 export default function LocaleSwitcher({ variant = 'nav' }: Props) {
   const locale = useLocale();
+  const t = useTranslations('nav');
   const router = useRouter();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -85,9 +86,9 @@ export default function LocaleSwitcher({ variant = 'nav' }: Props) {
           className="text-[11px] font-bold uppercase tracking-[1.4px] text-[var(--text3)] mb-2 px-1"
           aria-hidden="true"
         >
-          Langue
+          {t('language')}
         </div>
-        <div role="radiogroup" aria-label="Choisir la langue" className="grid grid-cols-5 gap-2">
+        <div role="radiogroup" aria-label={t('chooseLanguage')} className="grid grid-cols-5 gap-2">
           {LOCALES.map((l) => {
             const isActive = l.code === locale;
             return (

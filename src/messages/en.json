@@ -59,9 +59,22 @@
     "loadingDishes": "Loading top 10 dishes...",
     "noResults": "No dishes found",
     "beFirst": "Be the first to rate a dish!",
-    "reviews": "{count} reviews",
+    "reviews": "{count} {count, plural, one {review} other {reviews}}",
     "reviewsLabel": "{count, plural, one {review} other {reviews}}",
-    "download": "Download DishRank"
+    "download": "Download DishRank",
+    "photoAlt": "{dish} at {restaurant}",
+    "photoAltCity": "{dish} at {restaurant} in {city}",
+    "rank": "Rank {rank}",
+    "allDishesOf": "See all dishes from {restaurant}"
+  },
+  "restaurant": {
+    "average": "average",
+    "ratedDishes": "{count, plural, one {rated dish} other {rated dishes}}",
+    "ratedOnDishRank": "Dishes rated on DishRank",
+    "about": "About {name}",
+    "aboutRating": "{name} is listed on DishRank with <b>{dishes, plural, one {# dish} other {# dishes}}</b> rated by the local community in {city}. The average rating is <b>{average}/5</b> across {reviews, plural, one {# review} other {# reviews}}.",
+    "aboutTopDish": "The top-rated dish right now is <b>{dish}</b> ({rating}/5).",
+    "aboutDishRank": "DishRank ranks each dish individually rather than the restaurant as a whole: you know exactly what to order at {name}, and you can compare it with similar places in {city}."
   },
   "showcase": {
     "label": "DishRank in action",
@@ -205,7 +218,8 @@
   },
   "modal": {
     "downloadCta": "Download DishRank to rate this dish",
-    "loading": "Loading..."
+    "loading": "Loading...",
+    "close": "Close"
   },
   "legal": {
     "privacy": "Privacy",
@@ -224,7 +238,9 @@
     "colProduit": "Product",
     "colCommunaute": "Community",
     "colLegal": "Legal",
-    "backToTop": "Back to top"
+    "backToTop": "Back to top",
+    "tagline": "Rate the dishes, not the restaurants. Find the best place near you with help from the community.",
+    "instagram": "DishRank on Instagram"
   },
   "nav": {
     "betaClosed": "Closed beta",
@@ -239,7 +255,11 @@
     "closeMenu": "Close menu",
     "mainNav": "Main navigation",
     "home": "DishRank — home",
-    "menuNav": "Navigation menu"
+    "menuNav": "Navigation menu",
+    "availableOn": "Available on",
+    "pro": "For restaurants",
+    "language": "Language",
+    "chooseLanguage": "Choose language"
   },
   "socialProof": {
     "rated": "rated",
@@ -279,6 +299,7 @@
     "necessaryDesc": "Always on. Used only to remember your preferences (language, consent…).",
     "alwaysOn": "Always on",
     "save": "Save my choices",
-    "back": "Back"
+    "back": "Back",
+    "choices": "Your choices"
   }
 }

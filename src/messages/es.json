@@ -59,9 +59,22 @@
     "loadingDishes": "Cargando los 10 mejores platos...",
     "noResults": "No se encontraron platos",
     "beFirst": "Se el primero en calificar un plato!",
-    "reviews": "{count} opiniones",
+    "reviews": "{count} {count, plural, one {opinión} other {opiniones}}",
     "reviewsLabel": "{count, plural, one {opinión} other {opiniones}}",
-    "download": "Descargar DishRank"
+    "download": "Descargar DishRank",
+    "photoAlt": "{dish} en {restaurant}",
+    "photoAltCity": "{dish} en {restaurant}, {city}",
+    "rank": "Puesto {rank}",
+    "allDishesOf": "Ver todos los platos de {restaurant}"
+  },
+  "restaurant": {
+    "average": "de media",
+    "ratedDishes": "{count, plural, one {plato valorado} other {platos valorados}}",
+    "ratedOnDishRank": "Platos valorados en DishRank",
+    "about": "Sobre {name}",
+    "aboutRating": "{name} figura en DishRank con <b>{dishes, plural, one {# plato valorado} other {# platos valorados}}</b> por la comunidad local de {city}. La valoración media es de <b>{average}/5</b> a partir de {reviews, plural, one {# opinión} other {# opiniones}}.",
+    "aboutTopDish": "El plato mejor valorado ahora mismo es <b>{dish}</b> ({rating}/5).",
+    "aboutDishRank": "DishRank clasifica cada plato por separado, no el restaurante en su conjunto: sabes exactamente qué pedir en {name} y puedes compararlo con otros sitios similares en {city}."
   },
   "showcase": {
     "label": "DishRank en accion",
@@ -205,7 +218,8 @@
   },
   "modal": {
     "downloadCta": "Descarga DishRank para calificar este plato",
-    "loading": "Cargando..."
+    "loading": "Cargando...",
+    "close": "Cerrar"
   },
   "legal": {
     "privacy": "Privacidad",
@@ -224,7 +238,9 @@
     "colProduit": "Producto",
     "colCommunaute": "Comunidad",
     "colLegal": "Legal",
-    "backToTop": "Volver arriba"
+    "backToTop": "Volver arriba",
+    "tagline": "Valora los platos, no los restaurantes. Encuentra el mejor sitio cerca de ti gracias a la comunidad.",
+    "instagram": "DishRank en Instagram"
   },
   "nav": {
     "betaClosed": "Beta cerrada",
@@ -239,7 +255,11 @@
     "closeMenu": "Cerrar el menú",
     "mainNav": "Navegación principal",
     "home": "DishRank — inicio",
-    "menuNav": "Menú de navegación"
+    "menuNav": "Menú de navegación",
+    "availableOn": "Disponible en",
+    "pro": "Para restaurantes",
+    "language": "Idioma",
+    "chooseLanguage": "Elegir idioma"
   },
   "socialProof": {
     "rated": "valoró",
@@ -279,6 +299,7 @@
     "necessaryDesc": "Siempre activas. Solo para recordar tus preferencias (idioma, consentimiento…).",
     "alwaysOn": "Siempre activas",
     "save": "Guardar mis opciones",
-    "back": "Volver"
+    "back": "Volver",
+    "choices": "Tus opciones"
   }
 }

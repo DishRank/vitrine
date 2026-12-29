@@ -34,18 +34,9 @@ export const metadata: Metadata = {
   authors: [{ name: 'DishRank' }],
   creator: 'DishRank',
   publisher: 'DishRank',
-  // Default robots — pages override to noindex when needed (e.g. ?q= search results)
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-      'max-video-preview': -1,
-    },
-  },
+  // Pas de `robots` ici : une page introuvable n'hérite que du layout, et son « index,
+  // follow » contredisait le « noindex » que Next pose sur les 404. Chaque page
+  // indexable déclare le sien (sans consigne, une page est indexable de toute façon).
   formatDetection: { telephone: false },
 };
 
