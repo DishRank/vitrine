@@ -119,9 +119,23 @@ test('proposer une adresse', async ({ page }) => {
 test('accueil : la pastille « Végé à Lyon » mène à la page', async ({ page }) => {
   await base(page);
   await page.goto('/');
-  await page.getByRole('link', { name: 'Végé à Lyon' }).click();
+  await page.getByRole('link', { name: '🌿 Végé à Lyon' }).click();
   await expect(page).toHaveURL(/\/vege$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Végé à Lyon');
   await page.goto('/en');
-  await expect(page.getByRole('link', { name: 'Végé à Lyon' })).toHaveCount(0);
+  await expect(page.locator('a[href^="/vege"]')).toHaveCount(0);
+});
+
+test('accueil : la section végé mène à la page déjà filtrée', async ({ page }) => {
+  await base(page);
+  await page.goto('/');
+  const section = page.getByRole('region', { name: /Sans viande/ });
+  await expect(section.getByRole('link', { name: /Zoulou Végé/ })).toHaveAttribute('href', /\/vege\?r=/);
+  const vegan = section.getByRole('link', { name: /^Vegan/ });
+  const nombre = (await vegan.textContent())!.match(/\d+/)![0];
+  await vegan.click();
+  await expect(page.getByRole('button', { name: 'Vegan', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('status').first()).toHaveText(new RegExp(`^${nombre} restos? `));
+  await page.goto('/vege?voir=restos');
+  await expect(page.getByRole('link', { name: 'Culina Hortus' })).toBeVisible();
 });
