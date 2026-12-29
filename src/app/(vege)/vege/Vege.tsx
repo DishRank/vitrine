@@ -166,7 +166,7 @@ export default function Vege() {
 
       {vege.length ? (
         <details className={s.entiers} open={cible} key={String(cible)}>
-          <summary>{vege.length > 1 ? `Les ${vege.length} restos végé` : 'Un resto végé'}{f.zone && f.zone !== 'Autour' ? `, ${f.zone}` : ''}</summary>
+          <summary>{vege.length > 1 ? `${vege.length} restos végé` : 'Un resto végé'}{f.zone && f.zone !== 'Autour' ? `, ${f.zone}` : ''}</summary>
           <ul>
             {vege.map((r) => (
               <li key={r.id}>
