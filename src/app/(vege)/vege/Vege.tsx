@@ -202,6 +202,7 @@ export default function Vege() {
           signale-le. Ce n’est pas un guide pour les allergies, et une présure ou un bouillon ne se voit pas sur une carte :
           demande au resto.
         </p>
+        <p>Avis anonymes : sans compte, et ton adresse réseau n’est pas gardée.</p>
         <p>Une page de <a href="https://dishrank.fr">DishRank</a>, qui note les plats, pas les restos. C’est votre resto ? <a href="mailto:contact@dishrank.fr">Écrivez-nous</a>.</p>
       </footer>
     </main>

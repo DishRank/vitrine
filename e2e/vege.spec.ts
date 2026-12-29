@@ -115,3 +115,13 @@ test('proposer une adresse', async ({ page }) => {
   await expect(page.getByText('Merci. On vérifie')).toBeVisible();
   expect(envois[0]).toMatchObject({ nom: 'suggest_veg', p_place: 'Chez Test' });
 });
+
+test('accueil : la pastille « Végé à Lyon » mène à la page', async ({ page }) => {
+  await base(page);
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Végé à Lyon' }).click();
+  await expect(page).toHaveURL(/\/vege$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Végé à Lyon');
+  await page.goto('/en');
+  await expect(page.getByRole('link', { name: 'Végé à Lyon' })).toHaveCount(0);
+});
