@@ -27,12 +27,19 @@ export default function Vege() {
   const [partage, setPartage] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const [cherche, setCherche] = useState(false);
+  const [entiers, setEntiers] = useState(false);
 
   useEffect(() => {
     // Lu après l'affichage : la page est la même pour tous côté serveur.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setMiens(mesAvis());
-    setPartage(new URLSearchParams(window.location.search).get('r'));
+    const params = new URLSearchParams(window.location.search);
+    setPartage(params.get('r'));
+    // Liens de l'accueil : la page s'ouvre déjà filtrée.
+    const voir = params.get('voir');
+    if (voir === 'vegan') setF((x) => ({ ...x, vegan: true }));
+    if (voir === 'burgers') setF((x) => ({ ...x, genres: ['sandwich'] }));
+    if (voir === 'restos') setEntiers(true);
     void lireAvis().then((lus) => {
       setRecus(lus);
       setAvis(lus);
@@ -42,7 +49,7 @@ export default function Vege() {
   const texte = useDeferredValue(f.texte);
   const trouves = useMemo(() => chercher(RESTOS, { ...f, texte }, recus), [f, texte, recus]);
   const vege = useMemo(() => chercherVege({ ...f, texte }), [f, texte]);
-  const cible = !!(f.zone || f.ici || texte.trim());
+  const cible = entiers || !!(f.zone || f.ici || texte.trim());
   const envoye = useMemo<Trouve | null>(() => {
     const resto = partage ? RESTOS.find((r) => r.id === partage) : null;
     return resto ? { resto, plats: resto.plats.filter((p) => p.niveau > 0 || resto.plats.every((x) => !x.niveau)), autres: 0, km: null } : null;

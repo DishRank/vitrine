@@ -608,6 +608,17 @@ label:has(> input[type='radio']:not(:disabled)) {
   color: var(--text);
 }
 
+.band-basilic {
+  --bg: #1F4D33;
+  --surface-var: rgba(251, 243, 232, 0.12);
+  --text: #FBF3E8;
+  --text2: #D3E0D2;
+  --border2: rgba(251, 243, 232, 0.4);
+  --carte: #FBF3E8;
+  background: var(--bg);
+  color: var(--text);
+}
+
 .band-espresso {
   --bg: #23160F;
   --surface: #2F2019;

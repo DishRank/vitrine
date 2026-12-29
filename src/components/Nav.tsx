@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import AnimatedLogo from './AnimatedLogo';
 import LocaleSwitcher from './LocaleSwitcher';
@@ -21,6 +21,7 @@ import { trackDownloadClick } from '@/lib/analytics';
  */
 export default function Nav() {
   const t = useTranslations('nav');
+  const locale = useLocale();
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { platform, mounted } = usePlatform();
@@ -146,6 +147,8 @@ export default function Nav() {
   const navLinks: Array<{ href: string; label: string; badge?: string; top?: boolean; pro?: boolean }> = [
     { href: '/', label: t('explore'), top: true },
     { href: '#top10', label: t('ranking') },
+    // Page en français, Lyon seulement.
+    ...(locale === 'fr' ? [{ href: '/vege', label: 'Végé' }] : []),
     { href: '#social', label: t('social'), badge: t('new') },
     { href: '#why', label: t('why') },
     { href: '/pro', label: t('pro'), pro: true },
