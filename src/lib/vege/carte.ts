@@ -1,4 +1,5 @@
 import brut from '@/data/vege-lyon.json';
+import entiers from '@/data/vege-restos.json';
 
 /** Plats sans viande des cartes relevées à Lyon (scripts/vege). */
 export type Genre = 'plat' | 'sandwich' | 'pizza' | 'salade' | 'petit';
@@ -19,6 +20,10 @@ export const RESTOS: Resto[] = (brut as unknown as (Omit<Resto, 'plats'> & { pla
   ...r,
   plats: r.plats.map(([nom, prix, genre, niveau, cle]) => ({ nom, prix, genre, niveau, cle: cle ?? nom })),
 }));
+
+/** Restos végé eux-mêmes : on les cherche en premier, même sans carte relevée. */
+export type RestoVege = { id: string; nom: string; adr: string; zone: string; lat: number; lng: number; vegan: boolean };
+export const RESTOS_VEGE: RestoVege[] = entiers;
 
 export const ZONES = ['Lyon 1', 'Lyon 2', 'Lyon 3', 'Lyon 4', 'Lyon 5', 'Lyon 6', 'Lyon 7', 'Lyon 8', 'Lyon 9', 'Villeurbanne', 'Autour'];
 
@@ -79,6 +84,15 @@ export function chercher(restos: Resto[], f: Filtres, avis: TousAvis): Trouve[] 
       ? a.km! - b.km!
       : note(b) - note(a) || b.plats.filter((p) => p.genre === 'plat').length - a.plats.filter((p) => p.genre === 'plat').length || a.resto.nom.localeCompare(b.resto.nom, 'fr')
   );
+}
+
+export function chercherVege(f: Filtres): (RestoVege & { km: number | null })[] {
+  const mots = plier(f.texte).split(/\s+/).filter(Boolean);
+  return RESTOS_VEGE.filter(
+    (r) => (!f.zone || r.zone === f.zone) && (!f.vegan || r.vegan) && mots.every((m) => plier(`${r.nom} ${r.adr}`).includes(m))
+  )
+    .map((r) => ({ ...r, km: f.ici && distance(f.ici, r) }))
+    .sort((a, b) => (f.ici ? a.km! - b.km! : a.nom.localeCompare(b.nom, 'fr')));
 }
 
 const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];

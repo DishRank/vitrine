@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { chercher, DEPART, RESTOS, type TousAvis } from '../src/lib/vege/carte';
+import { chercher, chercherVege, DEPART, RESTOS, type TousAvis } from '../src/lib/vege/carte';
 
 /** /vege. La base (migration 226) est jouée ici : rien ne part vers une vraie base. */
 async function base(page: Page, ok = true) {
@@ -35,6 +35,20 @@ test('recherche : par défaut, ni pizza, ni salade, ni plat à confirmer', () =>
   expect(pres[0].km!).toBeLessThan(pres.at(-1)!.km!);
 });
 
+test('par défaut, aucun plat sans vrai nom', () => {
+  const noms = chercher(RESTOS, DEPART, new Map()).flatMap((t) => t.plats.map((p) => p.nom));
+  expect(noms.filter((n) => /^((le|la|les) )?(végé|veggie|vegan|végétale?|végétariens?|végétariennes?)$/i.test(n))).toEqual([]);
+});
+
+test('restos végé : trouvés par leur nom et par quartier', async ({ page }) => {
+  expect(chercherVege({ ...DEPART, texte: 'mauvaises herbes' }).map((r) => r.nom)).toEqual(['Les Mauvaises Herbes']);
+  await base(page);
+  await page.goto('/vege');
+  await expect(page.getByRole('link', { name: 'Culina Hortus' })).toBeHidden();
+  await page.getByPlaceholder('Un resto, un plat, une rue').fill('culina');
+  await expect(page.getByRole('link', { name: 'Culina Hortus' })).toBeVisible();
+});
+
 test('un plat signalé absent par deux personnes quitte la liste', () => {
   const [premier] = chercher(RESTOS, DEPART, new Map());
   const cle = `${premier.resto.id}|${premier.plats[0].cle}`;
@@ -47,7 +61,7 @@ test('chercher, donner son avis, le retrouver au retour', async ({ page }) => {
   const envois = await base(page);
   await page.goto('/vege');
   await page.getByPlaceholder('Un resto, un plat, une rue').fill("l'accent");
-  await expect(page.getByRole('status').first()).toHaveText(/^\d+ restos?$/);
+  await expect(page.getByRole('status').first()).toHaveText(/^\d+ restos? avec un plat végé$/);
   await page.getByRole('button', { name: /Plat végétarien changeant toutes les semaines/ }).click();
   await page.getByRole('button', { name: 'Vraie assiette' }).click();
   await expect(page.getByText('1 vraie assiette')).toBeVisible();

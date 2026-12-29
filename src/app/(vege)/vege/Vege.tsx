@@ -1,7 +1,7 @@
 'use client';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
-  chercher, cleAvis, DEPART, enEuros, enKm, moisReleve, RESTOS, ZONES,
+  chercher, chercherVege, cleAvis, DEPART, enEuros, enKm, moisReleve, RESTOS, ZONES,
   type Avis, type Filtres, type Genre, type Plat, type TousAvis, type Trouve,
 } from '@/lib/vege/carte';
 import { donnerAvis, lireAvis, mesAvis, proposer, type Verdict } from '@/lib/vege/avis';
@@ -13,6 +13,9 @@ const GENRES: [Genre, string][] = [
 const PRIX = [12, 15, 20];
 const PAGE = 20;
 const TOTAL = chercher(RESTOS, DEPART, new Map()).length;
+
+const plan = (r: { nom: string; adr: string }) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${r.nom} ${r.adr}`)}`;
 
 export default function Vege() {
   const [f, setF] = useState<Filtres>(DEPART);
@@ -38,6 +41,8 @@ export default function Vege() {
 
   const texte = useDeferredValue(f.texte);
   const trouves = useMemo(() => chercher(RESTOS, { ...f, texte }, recus), [f, texte, recus]);
+  const vege = useMemo(() => chercherVege({ ...f, texte }), [f, texte]);
+  const cible = !!(f.zone || f.ici || texte.trim());
   const envoye = useMemo<Trouve | null>(() => {
     const resto = partage ? RESTOS.find((r) => r.id === partage) : null;
     return resto ? { resto, plats: resto.plats.filter((p) => p.niveau > 0 || resto.plats.every((x) => !x.niveau)), autres: 0, km: null } : null;
@@ -159,8 +164,24 @@ export default function Vege() {
         )}
       </section>
 
+      {vege.length ? (
+        <details className={s.entiers} open={cible} key={String(cible)}>
+          <summary>{vege.length > 1 ? `Les ${vege.length} restos végé` : 'Un resto végé'}{f.zone && f.zone !== 'Autour' ? `, ${f.zone}` : ''}</summary>
+          <ul>
+            {vege.map((r) => (
+              <li key={r.id}>
+                <a href={plan(r)} target="_blank" rel="noopener noreferrer">{r.nom}{r.vegan ? <em>vegan</em> : null}</a>
+                <span>{r.km !== null ? enKm(r.km) : r.zone}</span>
+                <small>{r.adr}</small>
+              </li>
+            ))}
+          </ul>
+          <p>D’après le guide Visiter Lyon de 2026. Carte et prix pas encore relevés.</p>
+        </details>
+      ) : null}
+
       <p className={s.compte} role="status">
-        {message || `${trouves.length} resto${trouves.length > 1 ? 's' : ''}`}
+        {message || `${trouves.length} resto${trouves.length > 1 ? 's' : ''} avec un plat végé`}
       </p>
       {trouves.length ? (
         <ul className={s.liste}>{trouves.slice(0, combien).map(fiche)}</ul>
@@ -195,7 +216,6 @@ function Fiche({ t, avis, miens, juger, envoyer }: {
   const [tout, setTout] = useState(false);
   const [ouvert, setOuvert] = useState<string | null>(null);
   const montres = tout ? plats : plats.slice(0, 3);
-  const plan = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${resto.nom} ${resto.adr}`)}`;
   return (
     <li className={s.fiche}>
       <div className={s.titre}>
@@ -233,7 +253,7 @@ function Fiche({ t, avis, miens, juger, envoyer }: {
         <button className={s.lien} onClick={() => setTout(true)}>Voir les {plats.length} plats végé</button>
       ) : null}
       <div className={s.actions}>
-        <a href={plan} target="_blank" rel="noopener noreferrer">Y aller</a>
+        <a href={plan(resto)} target="_blank" rel="noopener noreferrer">Y aller</a>
         <button onClick={() => envoyer(t)}>Envoyer au groupe</button>
         <small>{moisReleve(resto.releve)}</small>
       </div>

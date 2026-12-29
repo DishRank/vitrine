@@ -10,8 +10,12 @@ import json, re, sys, unicodedata
 
 # Relu à la main le 22/12/2026 : pas un plat, pas sûr d'être sans viande, ou pas un resto.
 A_LA_MAIN = re.compile(r"^(savoie, pickles|nos duos de lasagnes|du bon citron|l'unique, l'authentique|nous proposons|wings|demi pita falafel ou|"
-    r"plat vegetarien . plat contenant|6 california pousse|noodle soup with soya|x-|elles? )|ou shawarma|\bpts$|50% bolognaise")
+    r"noix concassees|lover's|stracciatella \( ?veggie|plat vegetarien . plat contenant|6 california pousse|noodle soup with soya|x-|elles? )|ou shawarma|\bpts$|50% bolognaise")
 RESTOS_ECARTES = {'restaurant rockefeller'}
+# Fiche en double placée à Lyon 6 alors que le resto est à Genay (contrôlé sur jostel.fr le 29/12/2026).
+FICHES_ECARTEES = {'2bc0e172-405b-4d0e-80af-d547d3602108'}
+# « Végétarien » tout court : la carte ne dit pas ce qu'on mange. Gardé, mais hors de la liste par défaut.
+SANS_NOM = re.compile(r"^((le|la|les|version|option) )?(vege|veggie|vegan|vegane|vegetal|vegetale|vegetariens?|vegetariennes?)( friendly)?$")
 
 def plat_norm(s):
     s = unicodedata.normalize('NFD', s.lower().replace('œ', 'oe').replace('’', "'"))
@@ -60,14 +64,14 @@ def lieu(cp, adresse):
 def main(src, dst):
     out, vus, stats = [], set(), {'plats': 0, 'annonces': 0}
     for nom, adr, cp, lat, lng, rid, site, releve, total, _, cuisines, plats in json.load(open(src)):
-        if plat_norm(nom).strip() in RESTOS_ECARTES: continue
+        if plat_norm(nom).strip() in RESTOS_ECARTES or rid in FICHES_ECARTEES: continue
         noms = [plat_norm(p[1]) for p in plats]
         pizzeria = any(re.search(r'margherita|marguerite|pizza|4 fromages|quattro formaggi', x) for x in noms)
         garde, deja = [], set()
         for annonce, brut, prix, desc in plats:
             n = plat_norm(brut)
             texte = plat_norm(brut + ' ' + desc)
-            if A_LA_MAIN.search(n): continue
+            if A_LA_MAIN.search(n) or desc.startswith('/'): continue
             if (CARNE.search(texte) and not VEGE.search(n)) or 'snow vege' in n: continue
             # Le mot qui l'a fait retenir doit être dans le nom du plat, pas dans sa description.
             if not annonce and not SANS_VIANDE.search(n): continue
@@ -81,7 +85,11 @@ def main(src, dst):
             deja.add(cle)
             if prix is not None and (prix < 3 or prix > 45): prix = None
             genre = ranger(brut, desc, prix, pizzeria)
-            garde.append([p[:80], prix, genre, 2 if VEGAN.search(texte) else 1 if VEGE.search(texte) else 0, brut])
+            niveau = 2 if VEGAN.search(texte) else 1 if VEGE.search(texte) else 0
+            if genre != 'pizza' and SANS_NOM.search(plat_norm(p)):
+                if desc: p = f"{p} : {propre(desc)}"
+                else: p, niveau = 'Option végé, plat non précisé sur la carte', 0
+            garde.append([p[:80], prix, genre, niveau, brut])
         if not garde: continue
         zone, cp = lieu(cp, adr)
         cle = (plat_norm(nom), round(float(lat), 3), round(float(lng), 3))
