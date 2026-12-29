@@ -385,6 +385,14 @@ export default async function proxy(req: NextRequest) {
     return response;
   }
 
+  // /vege — page statique (app/(vege)) ; les avis sont lus par le navigateur
+  // (connect-src, déjà ouvert à Supabase). Même traitement que /auth/confirm.
+  if (pathname === '/vege') {
+    const response = NextResponse.next();
+    response.headers.set('Content-Security-Policy', buildStaticCsp(isDev));
+    return response;
+  }
+
   // /pro — espace restaurateur (hors [locale], jamais indexé). Session
   // Supabase rafraîchie + garde auth au edge, CSP stricte avec nonce.
   if (pathname === '/pro' || pathname.startsWith('/pro/')) {
