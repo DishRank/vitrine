@@ -126,7 +126,9 @@ export default function DishGrid({
               <div className="relative aspect-square overflow-hidden rounded-[18px] bg-[var(--surface-var)]">
                 <Image
                   src={d.cover_photo_url}
-                  alt={`${d.dish_name} chez ${d.restaurant_name}${d.restaurant_city ? ` à ${d.restaurant_city}` : ''}`}
+                  alt={d.restaurant_city
+                    ? t('photoAltCity', { dish: d.dish_name, restaurant: d.restaurant_name, city: d.restaurant_city })
+                    : t('photoAlt', { dish: d.dish_name, restaurant: d.restaurant_name })}
                   fill
                   className="object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
                   // Cadre carré, photos paysage (~4:3) : ~1,35× la largeur du
@@ -146,7 +148,7 @@ export default function DishGrid({
                   <span
                     className="display absolute bottom-1 left-3 text-white leading-none pointer-events-none"
                     style={{ fontSize: 'clamp(3rem, 6vw, 4.25rem)', textShadow: '0 2px 8px rgba(0,0,0,0.45)' }}
-                    aria-label={`Rang ${i + 1}`}
+                    aria-label={t('rank', { rank: i + 1 })}
                   >
                     {i + 1}
                   </span>
@@ -165,7 +167,7 @@ export default function DishGrid({
                     onClick={(e) => e.stopPropagation()}
                     onKeyDown={(e) => e.stopPropagation()}
                     className="block text-xs text-[var(--text2)] truncate mt-0.5 hover:text-[var(--primary)] hover:underline transition-colors duration-300"
-                    aria-label={`Voir tous les plats de ${d.restaurant_name}`}
+                    aria-label={t('allDishesOf', { restaurant: d.restaurant_name })}
                   >
                     {d.restaurant_name}
                   </a>

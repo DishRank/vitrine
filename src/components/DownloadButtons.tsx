@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
 import { openBetaModal } from './BetaModal';
 import { APP_STORE_URL, PLAY_STORE_URL, ANDROID_LIVE, detectPlatform, type Platform } from '@/lib/downloadLinks';
 
@@ -41,6 +42,7 @@ export default function DownloadButtons({
   /** Alignement de la rangée de boutons (centre par défaut ; gauche dans le héros). */
   align?: 'center' | 'start';
 }) {
+  const t = useTranslations('nav');
   const [platform, setPlatform] = useState<Platform>('desktop');
   const [mounted, setMounted] = useState(false);
 
@@ -57,7 +59,7 @@ export default function DownloadButtons({
       href={APP_STORE_URL}
       target="_blank"
       rel="noopener"
-      aria-label="Télécharger sur l'App Store"
+      aria-label={`${t('downloadOn')} App Store`}
       className={`${BASE_CLASSES} ${sizeClass}`}
     >
       <AppleIcon size={iconSize} />
@@ -70,7 +72,7 @@ export default function DownloadButtons({
       href={PLAY_STORE_URL}
       target="_blank"
       rel="noopener"
-      aria-label="Télécharger sur Google Play"
+      aria-label={`${t('downloadOn')} Google Play`}
       className={`${BASE_CLASSES} ${sizeClass}`}
     >
       <PlayIcon size={iconSize} />

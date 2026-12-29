@@ -8,7 +8,8 @@ import { watchPageErrors } from './helpers/pageErrors';
  * (données DEV), pour ne pas dépendre d'un nom figé.
  */
 const SITE = 'https://dishrank.fr';
-const HREFLANGS = ['fr-FR', 'en-US', 'es-ES', 'de-DE', 'it-IT', 'x-default'];
+// Seules les langues indexées sont annoncées (src/lib/indexedLocales.ts).
+const HREFLANGS = ['fr-FR', 'en-US', 'x-default'];
 
 async function sitemapPaths(request: APIRequestContext): Promise<string[]> {
   const res = await request.get('/sitemap.xml');
@@ -76,7 +77,7 @@ test.describe('pages indexées', () => {
     const res = await page.goto(path!);
     expect(res?.status()).toBe(200);
     await expectSeo(page, path!);
-    await expect(page).toHaveTitle(/Tous les plats notés/);
+    await expect(page).toHaveTitle(/avis|menu/i);
     await expect(page.locator('h1')).not.toBeEmpty();
   });
 
@@ -97,6 +98,27 @@ test.describe('pages indexées', () => {
     await expect(page.getByText('Les derniers plats notés')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Ouvrir le menu' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Open menu' })).toHaveCount(1);
+  });
+
+  test('fiche notée en anglais : aucun texte resté en français', async ({ page, request }) => {
+    // Une fiche avec des plats notés : la première de la page ville.
+    const lyon = await (await request.get('/en/lyon')).text();
+    const path = lyon.match(/href="(\/en\/lyon\/r\/[a-z0-9-]+)"/)?.[1];
+    expect(path, 'au moins un plat noté à Lyon').toBeTruthy();
+    const res = await page.goto(path!);
+    expect(res?.status()).toBe(200);
+    await expect(page.getByRole('heading', { name: /^About / })).toBeVisible();
+    await expect(page.getByText(/is listed on DishRank with/)).toBeVisible();
+    // Textes du site seulement : les noms de plats et la carte restent dans leur langue.
+    const textes = await page.evaluate(() => {
+      const attributs = [...document.querySelectorAll('[aria-label], img[alt]')].map(
+        (e) => e.getAttribute('aria-label') ?? e.getAttribute('alt') ?? ''
+      );
+      return [document.body.innerText, ...attributs].join('\n');
+    });
+    expect(textes).not.toMatch(
+      /À propos de|répertorié|moyenne|plats? notés?|Disponible sur|Télécharger|Espace pro|Choisir la langue|Note les plats|Voir tous les plats|Retour en haut|accueil|Vos choix|Fermer/i
+    );
   });
 });
 

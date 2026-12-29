@@ -295,7 +295,7 @@ export default function CookieConsent() {
             Aucun n'est "mis en avant" visuellement. */}
         <div
           role="group"
-          aria-label="Vos choix"
+          aria-label={t('choices')}
           className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3"
         >
           <button

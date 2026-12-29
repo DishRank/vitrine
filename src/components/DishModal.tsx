@@ -47,13 +47,13 @@ export default function DishModal() {
       >
         {/* Hero image */}
         <div className="group/hero relative h-44 sm:h-52 shrink-0 bg-[var(--surface-var)] flex items-center justify-center overflow-hidden">
-          <button onClick={close} aria-label="Close" className="cursor-pointer absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center bg-black/50 rounded-full text-white hover:bg-black/80 hover:rotate-90 transition-all duration-300">
+          <button onClick={close} aria-label={t('close')} className="cursor-pointer absolute top-3 right-3 z-10 w-8 h-8 flex items-center justify-center bg-black/50 rounded-full text-white hover:bg-black/80 hover:rotate-90 transition-all duration-300">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={dish.cover_photo_url}
-            alt={`${dish.dish_name} chez ${dish.restaurant_name}`}
+            alt={tf('photoAlt', { dish: dish.dish_name, restaurant: dish.restaurant_name })}
             onLoad={() => setImgLoaded(true)}
             className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out group-hover/hero:scale-105 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
           />
@@ -99,7 +99,7 @@ export default function DishModal() {
                 href={`${localePrefix}/${citySlug(dish.restaurant_city)}/r/${restaurantSlug(dish.restaurant_name)}`}
                 onClick={() => setDish(null)}
                 className="font-semibold text-[var(--text)] hover:text-[var(--primary)] hover:underline transition-colors duration-200 inline-flex items-center gap-1"
-                aria-label={`Voir tous les plats de ${dish.restaurant_name}`}
+                aria-label={tf('allDishesOf', { restaurant: dish.restaurant_name })}
               >
                 {dish.restaurant_name}
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="opacity-60">

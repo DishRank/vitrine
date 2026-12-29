@@ -34,6 +34,7 @@ const HEIGHT_ANIM_MS = 360;
 
 export default function LegalSheet({ initialPage }: { initialPage: string }) {
   const t = useTranslations('legal');
+  const tm = useTranslations('modal');
   const isValidTab = (TABS as readonly string[]).includes(initialPage);
   const [open, setOpen] = useState(isValidTab);
   const [tab, setTab] = useState<Tab>(isValidTab ? (initialPage as Tab) : 'privacy');
@@ -306,7 +307,7 @@ export default function LegalSheet({ initialPage }: { initialPage: string }) {
           onTouchEnd={onHandleTouchEnd}
         >
           <div className="w-9 h-1 bg-[var(--border2)] rounded-full mx-auto mb-3" />
-          <button onClick={close} aria-label="Fermer" className="cursor-pointer absolute top-3 right-4 w-8 h-8 flex items-center justify-center bg-[var(--surface-var)] rounded-full text-[var(--text2)] hover:text-[var(--text)] hover:bg-[var(--border2)] hover:rotate-90 transition-all duration-300">
+          <button onClick={close} aria-label={tm('close')} className="cursor-pointer absolute top-3 right-4 w-8 h-8 flex items-center justify-center bg-[var(--surface-var)] rounded-full text-[var(--text2)] hover:text-[var(--text)] hover:bg-[var(--border2)] hover:rotate-90 transition-all duration-300">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
           </button>
           <div className="no-scrollbar flex gap-1 pb-3 border-b border-[var(--border)] overflow-x-auto">

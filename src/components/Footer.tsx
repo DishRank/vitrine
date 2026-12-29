@@ -90,14 +90,14 @@ export default function Footer() {
           <div className="col-span-2 md:col-span-1">
             <a
               href="/"
-              aria-label="DishRank — accueil"
+              aria-label={tn('home')}
               className="inline-flex items-center gap-2.5 font-extrabold text-lg mb-4 text-[var(--primary)] dark:text-white"
             >
               <AnimatedLogo size={28} />
               <span className="text-[var(--text)]">DishRank</span>
             </a>
             <p className="text-sm text-[var(--text3)] leading-relaxed mb-5 max-w-sm">
-              Note les plats, pas les restos. Trouve la meilleure adresse près de chez toi grâce à la communauté.
+              {t('tagline')}
             </p>
             <div className="flex flex-row flex-wrap items-start gap-2 sm:gap-3 mb-5">
               {showAppStore && (
@@ -110,7 +110,7 @@ export default function Footer() {
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
                   <div className="text-left leading-none">
-                    <div className="text-[7px] uppercase tracking-wider opacity-70">Télécharger sur</div>
+                    <div className="text-[7px] uppercase tracking-wider opacity-70">{tn('downloadOn')}</div>
                     <div className="text-[11px] font-bold mt-0.5">App Store</div>
                   </div>
                 </a>
@@ -125,7 +125,7 @@ export default function Footer() {
                 >
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.199l2.807 1.626a1 1 0 0 1 0 1.732l-2.807 1.626L15.206 12l2.492-2.492zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/></svg>
                   <div className="text-left leading-none">
-                    <div className="text-[7px] uppercase tracking-wider opacity-70">Disponible sur</div>
+                    <div className="text-[7px] uppercase tracking-wider opacity-70">{tn('availableOn')}</div>
                     <div className="text-[11px] font-bold mt-0.5">Google Play</div>
                   </div>
                 </a>
@@ -148,7 +148,7 @@ export default function Footer() {
                 {/* sr-only : texte d'ancrage lisible par les screen readers
                     ET crawlers, invisible visuellement. Remplace `aria-label`
                     qui n'est pas indexé aussi fiablement par tous les bots. */}
-                <span className="sr-only">DishRank sur Instagram</span>
+                <span className="sr-only">{t('instagram')}</span>
               </a>
               <a
                 href="mailto:contact@dishrank.fr"
@@ -181,7 +181,7 @@ export default function Footer() {
                 </a>
               </li>
               <li><a href="#why" onClick={(e) => scrollToAnchor(e, '#why')} className="footer-link text-[var(--text2)] hover:text-[var(--text)]">{tn('why')}</a></li>
-              <li><a href="/pro" className="footer-link font-semibold text-[var(--primary)] hover:opacity-80">Espace pro</a></li>
+              <li><a href="/pro" className="footer-link font-semibold text-[var(--primary)] hover:opacity-80">{tn('pro')}</a></li>
             </ul>
           </div>
 
@@ -215,7 +215,7 @@ export default function Footer() {
             type="button"
             onClick={() => smoothScrollTo(0)}
             className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--border2)] hover:border-[var(--primary)] hover:text-[var(--primary)] transition-colors"
-            aria-label="Retour en haut"
+            aria-label={t('backToTop')}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="18 15 12 9 6 15" />

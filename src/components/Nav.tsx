@@ -145,7 +145,7 @@ export default function Nav() {
     { href: '#top10', label: t('ranking') },
     { href: '#social', label: t('social'), badge: t('new') },
     { href: '#why', label: t('why') },
-    { href: '/pro', label: 'Espace pro', pro: true },
+    { href: '/pro', label: t('pro'), pro: true },
   ];
 
   /** Handler partagé desktop + drawer pour les liens "scroll to top". */

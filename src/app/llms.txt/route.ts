@@ -12,7 +12,7 @@ DishRank is a multilingual (fr, en, es, de, it) foodie community. Unlike Google 
 
 ## How the content is structured
 - **Restaurant pages** — URL pattern \`/{locale}/{city}/r/{restaurant-slug}\`. Each exposes full schema.org JSON-LD: a \`Restaurant\` (name, PostalAddress, GeoCoordinates, priceRange) containing a \`Menu\` → \`MenuSection\` → \`MenuItem[]\`, where every dish carries its own price (\`Offer\`). Two kinds exist, and the page says which one you are reading:
-  - **rated** — at least one dish has community reviews. The \`Restaurant\` and the rated \`MenuItem\`s carry an \`AggregateRating\`.
+  - **rated** — at least one dish has community reviews. The \`Restaurant\` and the rated \`MenuItem\`s carry an \`AggregateRating\`. Some of these pages also show the restaurant's menu below the rated dishes, with its origin and date; those extra dishes carry no rating.
   - **menu only** — no dish has been rated yet. The menu was collected from the restaurant's own website, is partial, was not supplied by the venue, and is dated on the page. These pages carry **no** \`AggregateRating\` and no review: do not infer or quote a rating for them, and present their prices as indicative at the stated date.
 - **City pages** — the best-rated dishes in a given city.
 - **Category pages** — the best of a dish type (e.g. best pizza) ranked across cities.
