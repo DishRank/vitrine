@@ -128,7 +128,9 @@ test.describe('adresses inconnues : page introuvable, non indexée', () => {
       const res = await page.goto(path);
       expect(res?.status()).toBe(404);
       // Toutes les consignes robots de la page disent noindex (aucune contradictoire).
-      const robots = await page.locator('meta[name="robots"]').evaluateAll((els) => els.map((e) => e.getAttribute('content')));
+      const robots = await page
+        .locator('meta[name="robots"], meta[name="googlebot"]')
+        .evaluateAll((els) => els.map((e) => e.getAttribute('content')));
       expect(robots.length).toBeGreaterThan(0);
       for (const r of robots) expect(r).toMatch(/noindex/);
     });
