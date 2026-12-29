@@ -55,6 +55,7 @@
 .nom em { margin-left: 8px; font-size: 13px; font-style: normal; font-weight: 700; color: var(--basil); white-space: nowrap; }
 .nom .doute { color: var(--soft); }
 .prix { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.detail { grid-column: 1 / -1; font-size: 15px; }
 .total { grid-column: 1 / -1; font-size: 14px; color: var(--soft); }
 .verdicts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 2px 0 14px; }
 .verdicts button { min-height: 48px; padding: 4px 6px; border: 1.5px solid var(--ink); border-radius: 12px; background: #fff; font-size: 14px; font-weight: 700; line-height: 1.15; }

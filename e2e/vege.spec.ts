@@ -40,6 +40,15 @@ test('par défaut, aucun plat sans vrai nom', () => {
   expect(noms.filter((n) => /^((le|la|les) )?(végé|veggie|vegan|végétale?|végétariens?|végétariennes?)$/i.test(n))).toEqual([]);
 });
 
+test('la composition du plat est affichée et se cherche', async ({ page }) => {
+  await base(page);
+  await page.goto('/vege');
+  await page.getByPlaceholder('Un resto, un plat, une rue').fill('bananes plantains');
+  await expect(page.getByRole('heading', { level: 3, name: 'Zoulou Food' })).toBeVisible();
+  await expect(page.getByText('Galette de pomme de terre, bananes plantains')).toBeVisible();
+  expect(RESTOS.flatMap((r) => r.plats).filter((p) => /[#æ]|&$/.test(p.nom))).toEqual([]);
+});
+
 test('restos végé : trouvés par leur nom et par quartier', async ({ page }) => {
   expect(chercherVege({ ...DEPART, texte: 'mauvaises herbes' }).map((r) => r.nom)).toEqual(['Les Mauvaises Herbes']);
   await base(page);

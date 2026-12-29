@@ -5,7 +5,7 @@ import entiers from '@/data/vege-restos.json';
 export type Genre = 'plat' | 'sandwich' | 'pizza' | 'salade' | 'petit';
 /** 2 : annoncé vegan ; 1 : annoncé végé ; 0 : sans viande d'après son nom, à confirmer. */
 export type Niveau = 0 | 1 | 2;
-export type Plat = { nom: string; prix: number | null; genre: Genre; niveau: Niveau; cle: string };
+export type Plat = { nom: string; prix: number | null; genre: Genre; niveau: Niveau; cle: string; detail?: string };
 export type Resto = {
   id: string; nom: string; adr: string; zone: string; lat: number; lng: number;
   /** Mois du relevé, « 2026-09 ». */
@@ -15,10 +15,10 @@ export type Resto = {
   plats: Plat[];
 };
 
-type Ligne = [string, number | null, Genre, Niveau, string?];
+type Ligne = [string, number | null, Genre, Niveau, (string | null)?, string?];
 export const RESTOS: Resto[] = (brut as unknown as (Omit<Resto, 'plats'> & { plats: Ligne[] })[]).map((r) => ({
   ...r,
-  plats: r.plats.map(([nom, prix, genre, niveau, cle]) => ({ nom, prix, genre, niveau, cle: cle ?? nom })),
+  plats: r.plats.map(([nom, prix, genre, niveau, cle, detail]) => ({ nom, prix, genre, niveau, cle: cle ?? nom, detail })),
 }));
 
 /** Restos végé eux-mêmes : on les cherche en premier, même sans carte relevée. */
@@ -68,7 +68,7 @@ export function chercher(restos: Resto[], f: Filtres, avis: TousAvis): Trouve[] 
         p.niveau >= (f.vegan ? 2 : f.aConfirmer ? 0 : 1) &&
         (f.prixMax === null || (p.prix !== null && p.prix <= f.prixMax)) &&
         !disparu(avis.get(cleAvis(resto.id, p.cle))) &&
-        (parNom || mots.every((m) => plier(`${p.nom} ${resto.nom}`).includes(m)))
+        (parNom || mots.every((m) => plier(`${p.nom} ${p.detail ?? ''} ${resto.nom}`).includes(m)))
     );
     if (bons.length) {
       trouves.push({ resto, plats: bons, autres: resto.plats.length - bons.length, km: f.ici && distance(f.ici, resto) });

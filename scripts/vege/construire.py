@@ -50,10 +50,27 @@ def propre(s):
     s = re.sub(r'^[A-Z]{0,3}\d{1,3}\s*[-–.:]\s*', '', s.strip())
     s = re.sub(r'\[[^\]]*\]|_{2,}|→|✶|^\*+|\s[-–•]?\s*Seul$', '', s)
     s = re.sub(r'^[\u4e00-\u9fff\s]+', '', s)
-    s = re.sub(r'\s+', ' ', s).strip(' -–•,;:(')
+    s = re.sub(r'(\s*[#&æ]|\s-&)[\s#&æ]*\w{0,2}$', '', s)
+    s = re.sub(r'\bpice\b', 'pièces de', s)
+    s = re.sub(r'\s+', ' ', s).strip(' -–—•,;:(')
     if s.count('(') > s.count(')'): s = s[:s.rindex('(')].strip()
     if len(s) > 3 and s.isupper(): s = s.capitalize()
     return s[:1].upper() + s[1:]
+
+# Lu sur la carte du resto le 29/12/2026 (captures de Grégoire) : [resto, plat] -> composition.
+COMPLEMENTS = {
+    ('73b0d1b6-1d59-473a-aa81-9284946990c6', 'Burger végétarien'): 'Galette de légumes, salade, tomates, oignons',
+    ('76eb3735-895e-4981-9c65-3589501071b5', 'Zoulou Végé'): 'Galette de pomme de terre, bananes plantains, riz parfumé, sauce yassa',
+}
+CONTROLES = {rid: '2026-12' for rid, _ in COMPLEMENTS}
+
+def composition(desc):
+    """Ce qu'il y a dans l'assiette, si la carte le dit. Coupé à 100 caractères par l'export."""
+    d = re.sub(r'\s+', ' ', desc).strip(' ,;:.\\-–•')
+    d = re.sub(r'^et (?=servis)', '', d)
+    if len(desc) >= 99 and ',' in d: d = d[:d.rindex(',')]
+    if d.count(')') > d.count('('): d = d.replace(')', '')
+    return d[:1].upper() + d[1:] if len(d) >= 8 or d == 'tofu' else ''
 
 def lieu(cp, adresse):
     cp = cp or (re.search(r'\b(69\d{3}|01\d{3})\b', adresse or '') or [None])[0]
@@ -80,6 +97,10 @@ def main(src, dst):
             p = propre(brut)
             p = re.sub(r'\s*\(\s*(vegan|végan|végé|vegé|plat végé|végétarien|vegetarien|vegan)\s*\)', '', p, flags=re.I).strip() or p
             if len(p) > 3 and p.isupper(): p = p.capitalize()
+            # Un prix resté collé au nom : « Gratin de ravioles forestier 20 ».
+            m = re.search(r'\s[-–—]?\s*(9|[12]\d)$', p) if prix is None else None
+            if m: p, prix = p[:m.start()].strip(' -–—'), int(m.group(1))
+            detail = COMPLEMENTS.get((rid, brut)) or composition(desc)
             cle = re.sub(r'[^a-z0-9]', '', plat_norm(re.sub(r'\(.*?\)', '', p) or p))
             if len(cle) < 4 or cle in deja: continue
             deja.add(cle)
@@ -87,9 +108,9 @@ def main(src, dst):
             genre = ranger(brut, desc, prix, pizzeria)
             niveau = 2 if VEGAN.search(texte) else 1 if VEGE.search(texte) else 0
             if genre != 'pizza' and SANS_NOM.search(plat_norm(p)):
-                if desc: p = f"{p} : {propre(desc)}"
+                if desc: p, detail = f"{p} : {propre(desc)}", ''
                 else: p, niveau = 'Option végé, plat non précisé sur la carte', 0
-            garde.append([p[:80], prix, genre, niveau, brut])
+            garde.append([p[:80], prix, genre, niveau, brut, detail])
         if not garde: continue
         zone, cp = lieu(cp, adr)
         cle = (plat_norm(nom), round(float(lat), 3), round(float(lng), 3))
@@ -99,8 +120,8 @@ def main(src, dst):
         garde.sort(key=lambda g: (g[3] == 0, ordre[g[2]], g[1] or 99))
         # Le nom brut sert de clé pour les votes : la base le compare à la carte.
         out.append({'id': rid, 'nom': nom.title() if nom.isupper() and len(nom) > 5 else nom, 'adr': re.sub(r',?\s*France$', '', adr or ''), 'zone': zone, 'cp': cp, 'lat': float(lat), 'lng': float(lng),
-            'releve': releve[:7], 'carte': total,
-            'plats': [[a, b, c, d] + ([e] if e != a else []) for a, b, c, d, e in garde[:12]]})
+            'releve': CONTROLES.get(rid, releve[:7]), 'carte': total,
+            'plats': [[a, b, c, d] + ([e if e != a else None, x] if x else [e] if e != a else []) for a, b, c, d, e, x in garde[:12]]})
         stats['plats'] += len(garde[:12]); stats['annonces'] += sum(1 for g in garde[:12] if g[3])
     # Adresse sans code postal : celui des restos les plus proches, s'ils sont d'accord et à moins de 500 m.
     surs = [r for r in out if r['cp']]

@@ -198,7 +198,7 @@ export default function Vege() {
       <Proposer />
       <footer className={s.pied}>
         <p>
-          Plats lus sur les cartes des restos, relevées en septembre 2026. Sous chaque resto, le mois du relevé. Une carte change : si un plat a disparu,
+          Plats lus sur les cartes des restos, la plupart relevées en septembre 2026. Sous chaque resto, le mois du relevé. Une carte change : si un plat a disparu,
           signale-le. Ce n’est pas un guide pour les allergies, et une présure ou un bouillon ne se voit pas sur une carte :
           demande au resto.
         </p>
@@ -236,6 +236,7 @@ function Fiche({ t, avis, miens, juger, envoyer }: {
                   {p.niveau === 2 ? <em>vegan</em> : p.niveau === 0 ? <em className={s.doute}>à confirmer</em> : null}
                 </span>
                 <span className={s.prix}>{p.prix ? enEuros(p.prix) : ''}</span>
+                {p.detail ? <span className={s.detail}>{p.detail}</span> : null}
                 <span className={s.total}>{resume(a) ?? 'Tu l’as goûté ?'}</span>
               </button>
               {ouvert === p.cle ? (
