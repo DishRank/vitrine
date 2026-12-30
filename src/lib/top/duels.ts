@@ -28,6 +28,10 @@ export function insertRound(ranked: Dish[], dish: Dish): Round {
 
 export const isDone = (r: Round) => r.queue.length === 0;
 
+/** Où en est le plat en cours, de 0 à 1 : chaque duel réduit les places possibles. */
+export const placing = (r: Round) =>
+  isDone(r) ? 0 : 1 - Math.log2(r.hi - r.lo + 1) / Math.log2(r.ranked.length + 1);
+
 /** Les deux plats du duel : le nouveau, puis celui du milieu de l'intervalle. */
 export function currentDuel(r: Round): [Dish, Dish] | null {
   return isDone(r) ? null : [r.queue[0], r.ranked[(r.lo + r.hi) >> 1]];

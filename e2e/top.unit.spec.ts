@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { answer, biggestGap, compareTops, currentDuel, insertRound, isDone, sameDish, startRound, type Dish } from '../src/lib/top/duels';
-import { countRight, de, makeQuestions, verdict } from '../src/lib/top/devine';
+import { answer, biggestGap, compareTops, currentDuel, insertRound, isDone, placing, sameDish, startRound, type Dish } from '../src/lib/top/duels';
+import { countRight, de, makeQuestions, tooEasy, verdict } from '../src/lib/top/devine';
 import { decodeTop, encodeTop } from '../src/lib/top/lien';
 
 /** Duels, comparaison et lien partagé de /top/<plat> : fonctions pures. */
@@ -32,6 +32,26 @@ test('un plat ajouté ne rejoue pas tout', () => {
   }
   expect(r.ranked.map((x) => x.name)).toEqual(['1', '2', '3', '4', '5']);
   expect(asked).toBeLessThanOrEqual(3);
+});
+
+test('l’avancement monte à chaque duel, même quand le plat n’est pas encore placé', () => {
+  for (const order of ['12345', '54321', '31524', '24153']) {
+    let r = startRound([...order].map((n) => d(n)));
+    let last = 0;
+    while (!isDone(r)) {
+      const now = r.ranked.length + placing(r);
+      expect(now).toBeGreaterThan(last);
+      expect(now).toBeLessThan(r.ranked.length + 1);
+      last = now;
+      const [a, b] = currentDuel(r)!;
+      r = answer(r, Number(a.name) < Number(b.name));
+    }
+    expect(r.ranked.length + placing(r)).toBe(5);
+  }
+});
+
+test('devine : trop facile à 3 plats, plus à 4', () => {
+  expect([3, 4, 10].map(tooEasy)).toEqual([true, false, false]);
 });
 
 test('même plat : accents, casse et ponctuation ignorés, lieu comparé s’il est connu', () => {

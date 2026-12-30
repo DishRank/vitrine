@@ -54,6 +54,32 @@ test('faire son top, le retrouver, y ajouter un burger', async ({ page }) => {
   expect((await download).suggestedFilename()).toBe('mon-top-burger.png');
 });
 
+test('trois burgers : la barre avance à chaque duel, un quatrième est proposé avant de faire deviner', async ({ page }) => {
+  await page.goto('/top/burger');
+  for (const name of [/Big Mac/, /Whopper/, /Giant/]) await page.getByRole('button', { name }).click();
+  await page.getByRole('button', { name: 'Départager mes 3 burgers' }).click();
+  const bar = page.getByRole('progressbar');
+  let last = 0;
+  // Le troisième burger demande deux duels : c'est là que la barre restait en place.
+  for (const [i, side] of [0, 0, 0].entries()) {
+    await expect(page.getByText(`Duel ${i + 1}`, { exact: true })).toBeVisible();
+    const value = Number(await bar.getAttribute('value'));
+    expect(value).toBeGreaterThan(last);
+    last = value;
+    await page.locator('[class*=sideName]').nth(side).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Mon top burgers' })).toBeVisible();
+  await expect(page.getByText('Avec 3 burgers, c’est facile à deviner.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Faire deviner mon top' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Ajouter un burger' }).click();
+  await expect(page.getByLabel('Le burger')).toBeFocused();
+  await expect(page.getByLabel('Le burger')).toBeInViewport();
+  await page.keyboard.type('Smash');
+  await page.getByRole('button', { name: 'Trouver sa place' }).click();
+  await play(page, ['Smash', 'Giant', 'Whopper', 'Big Mac']);
+  await expect(page.getByText('facile à deviner')).toHaveCount(0);
+});
+
 test('lien d’un ami : son top, le mien, notre désaccord', async ({ page }) => {
   const lea = { by: 'Léa', dishes: [{ name: 'Whopper', place: 'Burger King' }, { name: 'Giant', place: 'Quick' }, { name: 'Big Mac', place: 'McDonald’s' }] };
   await page.goto(`/top/burger/ami#${encodeTop(lea)}`);

@@ -10,6 +10,7 @@ export default function DuelScreen({
   value,
   total,
   progressLabel,
+  count = `${value} sur ${total}`,
   titleRef,
   onChoose,
   onBack,
@@ -22,6 +23,8 @@ export default function DuelScreen({
   value: number;
   total: number;
   progressLabel: string;
+  /** À côté de la barre ; par défaut « 2 sur 3 ». */
+  count?: string;
   titleRef: RefObject<HTMLHeadingElement | null>;
   onChoose: (side: 0 | 1) => void;
   onBack: () => void;
@@ -35,9 +38,7 @@ export default function DuelScreen({
             Retour
           </button>
           <progress className={styles.progress} value={value} max={total} aria-label={progressLabel} />
-          <span className={styles.count}>
-            {value} sur {total}
-          </span>
+          <span className={styles.count}>{count}</span>
         </div>
         <h1 ref={titleRef} tabIndex={-1} className={`${styles.display} ${styles.question}`}>
           {question}

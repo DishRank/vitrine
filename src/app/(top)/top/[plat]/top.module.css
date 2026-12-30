@@ -397,6 +397,18 @@
   margin: 0;
   text-align: center;
 }
+.hint {
+  padding: 12px 16px 4px;
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+}
+.hint p {
+  margin: 0;
+}
+.hint .textBtn {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 .versus {
   margin-top: 24px;
   padding: 20px;

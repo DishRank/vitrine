@@ -10,12 +10,13 @@ import {
   isDone,
   MAX_DISHES,
   MIN_DISHES,
+  placing,
   sameDish,
   startRound,
   type Dish,
   type Round,
 } from '@/lib/top/duels';
-import { de } from '@/lib/top/devine';
+import { de, tooEasy } from '@/lib/top/devine';
 import { drawTopImage } from '@/lib/top/image';
 import { cleanText, decodeTop, encodeTop, MAX_BY, MAX_NAME, type SharedTop } from '@/lib/top/lien';
 import { countStep, isUncounted } from '@/lib/top/mesure';
@@ -72,6 +73,7 @@ export default function TopGame({
   const [by, setBy] = useState('');
   const [message, setMessage] = useState('');
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const moreRef = useRef<HTMLFormElement>(null);
 
   // Lien d'un ami et top déjà fait : lisibles seulement dans le navigateur.
   useEffect(() => {
@@ -264,9 +266,10 @@ export default function TopGame({
             : `${p.feminin ? 'Laquelle était la meilleure' : 'Lequel était le meilleur'}\u00a0?`
         }
         pair={duel}
-        value={placed}
+        value={placed + placing(round)}
         total={total}
-        progressLabel="Plats classés"
+        progressLabel="Avancement"
+        count={`Duel ${rounds.length}`}
         titleRef={titleRef}
         onChoose={(side) => choose(side === 0)}
         onBack={undo}
@@ -331,6 +334,19 @@ export default function TopGame({
                 }}
               />
             </label>
+            {tooEasy(top.length) && (
+              <div className={styles.hint}>
+                <p>
+                  Avec {top.length} {p.pluriel}, c’est facile à deviner. Un{e} de plus et ça se corse.
+                </p>
+                <button
+                  className={styles.textBtn}
+                  onClick={() => (moreRef.current?.elements.namedItem('nom') as HTMLInputElement | null)?.focus()}
+                >
+                  Ajouter un{e} {p.un}
+                </button>
+              </div>
+            )}
             <button className={styles.primary} onClick={() => send('devine')}>
               Faire deviner mon top
             </button>
@@ -344,7 +360,7 @@ export default function TopGame({
           </div>
 
           {top.length < MAX_DISHES && (
-            <form className={styles.more} onSubmit={addToTop}>
+            <form ref={moreRef} className={styles.more} onSubmit={addToTop}>
               <h2 className={styles.display}>
                 Tu en as mangé un{e} autre ?
               </h2>

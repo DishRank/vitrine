@@ -7,6 +7,9 @@ import type { Dish } from './duels';
  */
 export const MAX_QUESTIONS = 8;
 
+/** À 3 plats, un sans-faute sur six tombe par hasard ; à 4, un sur vingt-quatre. */
+export const tooEasy = (dishes: number) => dishes < 4;
+
 export type Question = { pair: [Dish, Dish]; correct: 0 | 1 };
 
 /** Tirage reproductible : même lien, mêmes questions, donc scores comparables. */
