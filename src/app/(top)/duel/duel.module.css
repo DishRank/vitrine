@@ -1,0 +1,139 @@
+/* /duel : ce que la feuille des tops (top/[plat]/top.module.css) n'a pas. */
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-weight: 600;
+}
+.faded {
+  opacity: 0.45;
+}
+.button {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+/* ── Après le vote ───────────────────────────────────────────────────────── */
+.choices {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.choices li {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 8px 18px;
+  box-sizing: border-box;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.2;
+}
+.choices strong {
+  flex: 1;
+  min-width: 0;
+}
+.choices strong,
+.choices b,
+.tag {
+  position: relative;
+}
+.choices b {
+  font-size: 30px;
+  line-height: 1;
+}
+.tag {
+  flex: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+/* La barre part de zéro et va jusqu'à la part du plat, derrière le texte. */
+.fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #6b574c;
+  transform-origin: left;
+  animation: remplir 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.mine .fill {
+  background: var(--paprika);
+}
+.mine {
+  animation: rebond 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+@keyframes remplir {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes rebond {
+  from {
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .mine {
+    animation: none;
+  }
+}
+
+/* Place du dernier résultat pendant le chargement : les deux plats ne bougent pas. */
+.place {
+  height: 248px;
+}
+
+/* ── Dernier duel terminé ────────────────────────────────────────────────── */
+.result {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid #57443a;
+  border-radius: 24px;
+  background: var(--ink);
+  color: #fff;
+}
+.result h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.result p {
+  margin: 8px 0 0;
+  font-size: 15px;
+}
+.result ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.result li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 4px 14px;
+}
+.result strong {
+  font-size: 28px;
+  line-height: 1;
+}
+.bar {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--paprika);
+}
+.result li + li .bar {
+  background: var(--gold);
+}

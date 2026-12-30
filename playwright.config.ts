@@ -38,7 +38,7 @@ export default defineConfig({
     // d'où viennent la plupart des visites.
     {
       name: 'mobile',
-      testMatch: /[\\/](menu|outing|smoke|seo|pages|vege)\.spec\.ts$/,
+      testMatch: /[\\/](menu|outing|smoke|seo|pages|top|duel|vege)\.spec\.ts$/,
       use: { ...devices['Pixel 7'] },
     },
     // L'espace pro se consulte surtout sur ordinateur.

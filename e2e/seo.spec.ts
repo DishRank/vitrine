@@ -122,6 +122,21 @@ test.describe('pages indexées', () => {
   });
 });
 
+test.describe('langues servies mais non indexées', () => {
+  for (const locale of ['es', 'de', 'it']) {
+    test(locale, async ({ page }) => {
+      for (const path of ['', '/lyon', '/lyon/burger', '/c/burger']) {
+        const res = await page.goto(`/${locale}${path}`);
+        expect(res?.status()).toBe(200);
+        await expect(page.locator('html')).toHaveAttribute('lang', locale);
+        const robots = await page.locator('meta[name="robots"]').evaluateAll((els) => els.map((e) => e.getAttribute('content')));
+        expect(robots).toEqual([expect.stringMatching(/^noindex/)]);
+        await expect(page.locator(`link[rel="alternate"][hreflang^="${locale}"]`)).toHaveCount(0);
+      }
+    });
+  }
+});
+
 test.describe('adresses inconnues : page introuvable, non indexée', () => {
   for (const path of ['/villeinexistante', '/c/categorie-inexistante', '/lyon/r/resto-inexistant-zz', '/lyon/c/azidessi', '/en/prix-lyon']) {
     test(path, async ({ page }) => {
@@ -152,6 +167,9 @@ test('robots.txt et sitemap', async ({ request }) => {
   expect(await robots.text()).toMatch(/Sitemap: https:\/\/dishrank\.fr\/sitemap\.xml/i);
   const paths = await sitemapPaths(request);
   expect(paths).toEqual(expect.arrayContaining(['/', '/lyon', '/pro', '/prix-lyon']));
+  // Seulement les langues indexées, en adresses comme en alternates.
+  expect(paths.filter((p) => /^\/(es|de|it)(\/|$)/.test(p))).toEqual([]);
+  expect(await (await request.get('/sitemap.xml')).text()).not.toMatch(/hreflang="(es|de|it)/);
   // Rien de privé dans le sitemap.
   expect(paths.filter((p) => /^\/(pro\/|api\/|menu\/|s\/|g\/|join\/|auth\/)/.test(p))).toEqual([]);
 });

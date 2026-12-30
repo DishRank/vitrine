@@ -8,8 +8,9 @@ Ils lancent `next dev` en local **contre la base DEV** (jamais la prod :
 | `googleMatch.unit.spec.ts` | `unit` | contrôle de correspondance Google (`src/lib/googleMatch.ts`) : nom + distance ; un autre lieu ne donne jamais sa note à une fiche |
 | `api.spec.ts` | `api` | routes d'API : tâches planifiées et IndexNow refusées sans secret ; webhook Stripe non signé jamais traité ; `/api/revalidate-menu` (publique par choix, identifiant validé) ; `/api/csp-report` (rapport accepté, JSON invalide 400, trop gros 413) ; routes appelées par l'appli (Google, OSM, ticket de support) refusées sans jeton ou avec un jeton forgé, entrées validées avec une session ; routes `/api/pro/*` refusées sans session propriétaire ; désinscription des emails avec jeton invalide ; note sans compte et confirmation d'email invalides |
 | `smoke.spec.ts` | `mobile` | accueil, page de connexion pro, carte d'un resto inconnu (404) |
-| `seo.spec.ts` | `mobile` | pages indexées (accueil, ville, ville + catégorie, catégorie, restaurant pris dans le sitemap, prix à Lyon, version anglaise) : statut, titre, canonique, hreflang, robots, contenu, **aucune erreur dans la page** ; adresses inconnues en 404 non indexées (sans consigne robots contradictoire) ; anciennes adresses redirigées ; `robots.txt` et sitemap sans page privée |
+| `seo.spec.ts` | `mobile` | pages indexées (accueil, ville, ville + catégorie, catégorie, restaurant pris dans le sitemap, prix à Lyon, version anglaise) : statut, titre, canonique, hreflang, robots, contenu, **aucune erreur dans la page** ; espagnol, allemand et italien servis en noindex, sans hreflang ni sitemap ; adresses inconnues en 404 non indexées (sans consigne robots contradictoire) ; anciennes adresses redirigées ; `robots.txt` et sitemap sans page privée |
 | `pages.spec.ts` | `mobile` | lien d'un plat (`/dish`, deux stores, une seule tentative d'ouverture de l'appli), fiche restaurant partagée (`/restaurant/<id>`, 404 si inconnue), parrainage (`/join/<code>`), invitation de groupe (`/g/<code>`), confirmation d'email (`/auth/confirm`) ; toutes hors index |
+| `duel.spec.ts` | `mobile` | duel du jour (`/duel`) : vote, seuil de 30, refus (déjà voté, réseau plein, minuit passé), jour sans duel, panne, hors ligne, partage, balises. **Sans base** : les deux RPC sont interceptées par Playwright |
 | `menu.spec.ts` | `mobile` | carte publiée (`/menu/<id>`) ; note d'un plat **sans compte** |
 | `outing.spec.ts` | `mobile` | vote d'une sortie **sans compte** (`/s/<jeton>`), vu par le groupe ; lien inconnu (404) |
 | `pro.spec.ts` | `desktop` | connexion pro + **double authentification** : espace fermé avant le code, faux code refusé, bon code → tableau de bord ; mauvais mot de passe ; réponse à un avis ; plat ajouté visible sur la carte publique |
@@ -56,6 +57,10 @@ avec la clé anon).
 Turnstile, Stripe, SMTP, Upstash et la clé Google ne sont pas configurés en
 local : le code les désactive (ou refuse, pour Google), comme prévu pour un
 déploiement sans ces services.
+
+`top.spec.ts` et `duel.spec.ts` ne lisent aucune base. Pour les lancer sans le
+dépôt de l'appli, donner une adresse factice :
+`E2E_SUPABASE_URL=https://sans-base.supabase.co E2E_SUPABASE_ANON_KEY=factice npx playwright test --project=mobile duel top`.
 
 Si le serveur de développement se met à recharger la page en boucle après une
 modification de code pendant qu'il tourne, l'arrêter et relancer les tests
