@@ -1,5 +1,5 @@
 'use client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import AnimatedLogo from './AnimatedLogo';
 import LocaleSwitcher from './LocaleSwitcher';
@@ -9,15 +9,19 @@ import { trackDownloadClick } from '@/lib/analytics';
 
 /**
  * Nav v3 — fully responsive.
- * Desktop (≥ md / 768px) : logo + horizontal links + store buttons + locale.
- * Mobile (< md)          : logo + burger button → full-screen drawer with
- *                          links, store buttons, and locale.
+ * Desktop (≥ 70rem / 1120px) : logo + horizontal links + store buttons + locale.
+ * En dessous                 : logo + burger button → full-screen drawer with
+ *                              links, store buttons, and locale.
+ *
+ * 1120px et pas `lg` (1024px) : à 1024px, en français et en espagnol, les liens
+ * touchaient le logo et passaient sur deux lignes.
  *
  * The drawer locks body scroll, animates in via translateX, and closes on
  * link tap, ESC press, backdrop click, or "×" button.
  */
 export default function Nav() {
   const t = useTranslations('nav');
+  const locale = useLocale();
   const [scrolled, setScrolled] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { platform, mounted } = usePlatform();
@@ -143,9 +147,11 @@ export default function Nav() {
   const navLinks: Array<{ href: string; label: string; badge?: string; top?: boolean; pro?: boolean }> = [
     { href: '/', label: t('explore'), top: true },
     { href: '#top10', label: t('ranking') },
+    // Page en français, Lyon seulement.
+    ...(locale === 'fr' ? [{ href: '/vege', label: 'Végé' }] : []),
     { href: '#social', label: t('social'), badge: t('new') },
     { href: '#why', label: t('why') },
-    { href: '/pro', label: 'Espace pro', pro: true },
+    { href: '/pro', label: t('pro'), pro: true },
   ];
 
   /** Handler partagé desktop + drawer pour les liens "scroll to top". */
@@ -168,7 +174,7 @@ export default function Nav() {
           boxShadow: scrolled ? '0 1px 0 var(--border2)' : 'none',
         }}
       >
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex items-center justify-between h-16">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 flex items-center justify-between gap-6 h-16">
           {/* Logo + brand. AnimatedLogo herite la couleur du parent via
               currentColor → violet en light mode, blanc en dark mode. */}
           <a
@@ -180,9 +186,9 @@ export default function Nav() {
             <span className="text-[var(--text)]">DishRank</span>
           </a>
 
-          {/* Desktop : horizontal nav links (lg+ only — pushed back to lg
-              because at md sizes the bar gets crowded with stores+locale). */}
-          <div className="hidden lg:flex items-center gap-7 text-sm font-medium text-[var(--text2)]">
+          {/* Desktop : horizontal nav links (≥ 1120px only : en dessous, la
+              barre est trop pleine avec les stores + la langue). */}
+          <div className="hidden min-[70rem]:flex items-center gap-7 text-sm font-medium text-[var(--text2)]">
             {navLinks.map((l) => (
               <a
                 key={l.label}
@@ -208,8 +214,8 @@ export default function Nav() {
               • Stores visible dès sm+ (les CTA download sont notre priorité,
                 on les garde tant qu'ils passent dans la barre)
               • Locale visible dès sm+
-              • Nav links visibles à lg+ uniquement (drawer en dessous)
-              • Burger visible à < lg */}
+              • Nav links visibles dès 1120px (drawer en dessous)
+              • Burger visible sous 1120px */}
           <div className="flex items-center gap-2">
             {/* Stores + Locale visibles dès sm (640px) */}
             <div className="hidden sm:flex items-center gap-2">
@@ -218,14 +224,14 @@ export default function Nav() {
               <LocaleSwitcher />
             </div>
 
-            {/* < lg : burger button */}
+            {/* < 1120px : burger button */}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label={t('openMenu')}
               aria-expanded={drawerOpen}
               aria-controls="mobile-drawer"
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg cursor-pointer hover:bg-[var(--surface)] transition-colors"
+              className="min-[70rem]:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg cursor-pointer hover:bg-[var(--surface)] transition-colors"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <line x1="3" y1="6" x2="21" y2="6" />
@@ -237,11 +243,11 @@ export default function Nav() {
         </div>
       </nav>
 
-      {/* ─────────── DRAWER (< lg) ─────────── */}
+      {/* ─────────── DRAWER (< 1120px) ─────────── */}
       {/* Backdrop — fade-in court (200ms). */}
       <div
         onClick={() => setDrawerOpen(false)}
-        className={`lg:hidden fixed inset-0 z-[60] bg-black/60 transition-opacity duration-200 ${
+        className={`min-[70rem]:hidden fixed inset-0 z-[60] bg-black/60 transition-opacity duration-200 ${
           drawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
         aria-hidden="true"
@@ -267,7 +273,7 @@ export default function Nav() {
           transition: 'transform 280ms cubic-bezier(0.32, 0.72, 0, 1)',
           willChange: 'transform',
         }}
-        className="lg:hidden fixed top-0 right-0 bottom-0 z-[61] w-[88%] max-w-[360px] bg-[var(--bg)] border-l border-[var(--border2)] flex flex-col"
+        className="min-[70rem]:hidden fixed top-0 right-0 bottom-0 z-[61] w-[88%] max-w-[360px] bg-[var(--bg)] border-l border-[var(--border2)] flex flex-col"
       >
         {/* Drawer header : logo + close */}
         <div className="flex items-center justify-between h-16 px-4 border-b border-[var(--border)]">

@@ -1,9 +1,10 @@
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { compterPlats } from '@/lib/menuOnly';
 import { resolveRestaurantPage } from '@/lib/restaurantPage';
+import { restaurantMeta } from '@/lib/restaurantMeta';
 import MenuOnlyPage from './MenuOnlyPage';
+import MenuReleve, { sectionsJsonLd } from './MenuReleve';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import dynamic from 'next/dynamic';
 import { fetchReviewsForRestaurant } from '@/lib/supabase';
@@ -149,47 +150,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return { robots: { index: false, follow: false } };
   const { cityName, restaurant } = data;
 
-  // Titre / description SEO — leveragent le nom + la ville pour matcher les
-  // recherches brandées type "{nom} {ville} avis" / "{nom} menu".
-  const titleByLocale: Record<string, string> = {
-    fr: `${restaurant.name} à ${cityName} — Tous les plats notés | DishRank`,
-    en: `${restaurant.name} in ${cityName} — All rated dishes | DishRank`,
-    es: `${restaurant.name} en ${cityName} — Todos los platos valorados | DishRank`,
-    de: `${restaurant.name} in ${cityName} — Alle bewerteten Gerichte | DishRank`,
-    it: `${restaurant.name} a ${cityName} — Tutti i piatti valutati | DishRank`,
-  };
-  const descByLocale: Record<string, string> = {
-    fr: `Découvre tous les plats de ${restaurant.name} à ${cityName} notés par la communauté DishRank. Photos, prix, avis — sache exactement quoi commander.`,
-    en: `Discover every dish at ${restaurant.name} in ${cityName}, rated by the DishRank community. Photos, prices, reviews — know exactly what to order.`,
-    es: `Descubre todos los platos de ${restaurant.name} en ${cityName} valorados por la comunidad DishRank. Fotos, precios, opiniones — sabe exactamente qué pedir.`,
-    de: `Entdecke alle Gerichte von ${restaurant.name} in ${cityName}, bewertet von der DishRank-Community. Fotos, Preise, Bewertungen — wisse genau, was du bestellen sollst.`,
-    it: `Scopri tutti i piatti di ${restaurant.name} a ${cityName} valutati dalla community DishRank. Foto, prezzi, recensioni — sai esattamente cosa ordinare.`,
-  };
-
-  // Fiche « carte relevée » (aucun plat noté) : le titre ci-dessus promettrait des notes
-  // qui n'existent pas. On annonce ce que la page contient vraiment — la carte et ses
-  // prix — sinon le visiteur arrive déçu et Google voit un titre démenti par la page.
-  let title = titleByLocale[locale] || titleByLocale.fr;
-  let description = descByLocale[locale] || descByLocale.fr;
-  if (data.kind === 'carte') {
-    const nbPlats = compterPlats(data.menus);
-    const carteTitre: Record<string, string> = {
-      fr: `Carte et prix de ${restaurant.name} à ${cityName} | DishRank`,
-      en: `${restaurant.name} in ${cityName} — menu and prices | DishRank`,
-      es: `Carta y precios de ${restaurant.name} en ${cityName} | DishRank`,
-      de: `Speisekarte und Preise von ${restaurant.name} in ${cityName} | DishRank`,
-      it: `Menù e prezzi di ${restaurant.name} a ${cityName} | DishRank`,
-    };
-    const carteDesc: Record<string, string> = {
-      fr: `${nbPlats} plats et leurs prix, relevés sur le site de ${restaurant.name} à ${cityName}. Carte partielle, aucun plat encore noté — notez le vôtre depuis l'application DishRank.`,
-      en: `${nbPlats} dishes and their prices, collected from ${restaurant.name}'s own website in ${cityName}. Partial menu, no dish rated yet — rate yours from the DishRank app.`,
-      es: `${nbPlats} platos y sus precios, recogidos en el sitio de ${restaurant.name} en ${cityName}. Carta parcial, ningún plato valorado todavía.`,
-      de: `${nbPlats} Gerichte und Preise, erfasst auf der Website von ${restaurant.name} in ${cityName}. Teilweise Speisekarte, noch kein Gericht bewertet.`,
-      it: `${nbPlats} piatti e i loro prezzi, raccolti sul sito di ${restaurant.name} a ${cityName}. Menù parziale, nessun piatto ancora valutato.`,
-    };
-    title = carteTitre[locale] || carteTitre.fr;
-    description = carteDesc[locale] || carteDesc.fr;
-  }
+  // Titre et description : uniquement ce que la page montre (cf. lib/restaurantMeta).
+  const { title, description } = restaurantMeta({
+    locale,
+    name: restaurant.name,
+    city: cityName,
+    dishes: data.kind === 'notes' ? data.dishes : [],
+    menus: data.menus,
+  });
   const canonical = buildRestaurantUrl(locale, cityName, restoSlug);
 
   const HREFLANG: Record<string, string> = {
@@ -275,6 +243,8 @@ export default async function RestaurantPage({ params }: Props) {
   const restaurantLat = dishes[0]?.restaurant_lat ?? null;
   const restaurantLng = dishes[0]?.restaurant_lng ?? null;
 
+  const t = await getTranslations({ locale, namespace: 'restaurant' });
+  const tFeed = await getTranslations({ locale, namespace: 'feed' });
   const tMeta = await getTranslations({ locale, namespace: 'meta' });
   const siteTagline = tMeta('siteTagline');
   const appDescription = tMeta('appDescription');
@@ -392,27 +362,30 @@ export default async function RestaurantPage({ params }: Props) {
       : undefined,
     hasMenu: {
       '@type': 'Menu',
-      hasMenuSection: {
-        '@type': 'MenuSection',
-        name: 'Plats notés sur DishRank',
-        hasMenuItem: dishes.map((d) => ({
-          '@type': 'MenuItem',
-          name: d.dish_name,
-          image: d.cover_photo_url || undefined,
-          offers: d.latest_price ? {
-            '@type': 'Offer',
-            price: Number(d.latest_price).toFixed(2),
-            priceCurrency: d.currency || 'EUR',
-          } : undefined,
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: Number(d.avg_rating),
-            reviewCount: Math.max(Number(d.review_count) || 0, 1),
-            bestRating: 5,
-            worstRating: 1,
-          },
-        })),
-      },
+      hasMenuSection: [
+        {
+          '@type': 'MenuSection',
+          name: t('ratedOnDishRank'),
+          hasMenuItem: dishes.map((d) => ({
+            '@type': 'MenuItem',
+            name: d.dish_name,
+            image: d.cover_photo_url || undefined,
+            offers: d.latest_price ? {
+              '@type': 'Offer',
+              price: Number(d.latest_price).toFixed(2),
+              priceCurrency: d.currency || 'EUR',
+            } : undefined,
+            aggregateRating: {
+              '@type': 'AggregateRating',
+              ratingValue: Number(d.avg_rating),
+              reviewCount: Math.max(Number(d.review_count) || 0, 1),
+              bestRating: 5,
+              worstRating: 1,
+            },
+          })),
+        },
+        ...sectionsJsonLd(data.menus),
+      ],
     },
   };
 
@@ -441,6 +414,8 @@ export default async function RestaurantPage({ params }: Props) {
     : locale === 'de' ? `Bewertete Gerichte bei ${restaurant.name}`
     : locale === 'it' ? `Piatti valutati da ${restaurant.name}`
     : `Rated dishes at ${restaurant.name}`;
+
+  const gras = (chunks: ReactNode) => <strong className="text-[var(--text)]">{chunks}</strong>;
 
   return (
     <>
@@ -495,17 +470,17 @@ export default async function RestaurantPage({ params }: Props) {
                   {avgRating.toFixed(1)}
                 </span>
                 <span style={{ color: 'var(--star)' }}>★</span>
-                <span className="opacity-70">moyenne</span>
+                <span className="opacity-70">{t('average')}</span>
               </span>
               <span style={{ opacity: 0.3 }}>·</span>
               <span>
                 <b className="text-[var(--text)] font-bold">{dishes.length}</b>{' '}
-                plat{dishes.length > 1 ? 's' : ''} noté{dishes.length > 1 ? 's' : ''}
+                {t('ratedDishes', { count: dishes.length })}
               </span>
               <span style={{ opacity: 0.3 }}>·</span>
               <span>
                 <b className="text-[var(--text)] font-bold">{totalReviews}</b>{' '}
-                avis
+                {tFeed('reviewsLabel', { count: totalReviews })}
               </span>
             </div>
           </div>
@@ -513,6 +488,9 @@ export default async function RestaurantPage({ params }: Props) {
 
         {/* Liste des plats du resto — reuse DishGrid (limité à 10 max) */}
         <DishGrid initialDishes={gridDishes} title={topDishesTitle} mode={gridMode} />
+
+        {/* La carte complète, quand on l'a : un premier avis ne la fait pas disparaître. */}
+        {data.menus.length > 0 && <MenuReleve locale={locale} name={restaurant.name} menus={data.menus} />}
 
         {/* CTA download — capture les visiteurs qui ont scrollé jusqu'aux plats */}
         <CtaBanner />
@@ -526,22 +504,27 @@ export default async function RestaurantPage({ params }: Props) {
             className="font-extrabold text-[var(--text)] mb-4 tracking-tight"
             style={{ fontSize: 'clamp(1.25rem, 3vw, 1.75rem)' }}
           >
-            À propos de {restaurant.name}
+            {t('about', { name: restaurant.name })}
           </h2>
           <p className="text-sm sm:text-base text-[var(--text2)] leading-relaxed">
-            {restaurant.name} est répertorié sur DishRank avec <strong className="text-[var(--text)]">
-            {dishes.length} plat{dishes.length > 1 ? 's' : ''} noté{dishes.length > 1 ? 's' : ''}
-            </strong> par la communauté locale de {cityName}. La note moyenne agrégée
-            est de <strong className="text-[var(--text)]">{avgRating.toFixed(1)}/5</strong> sur{' '}
-            {totalReviews} avis.
+            {t.rich('aboutRating', {
+              name: restaurant.name,
+              city: cityName,
+              dishes: dishes.length,
+              average: avgRating.toFixed(1),
+              reviews: totalReviews,
+              b: gras,
+            })}{' '}
             {topDish && (
-              <> Le plat le mieux noté actuellement est <strong className="text-[var(--text)]">
-              {topDish.dish_name}</strong> ({Number(topDish.avg_rating).toFixed(1)}/5).</>
-            )}{' '}
-            DishRank classe chaque plat individuellement plutôt que le restaurant
-            dans son ensemble : tu sais exactement quoi commander chez{' '}
-            {restaurant.name}, et tu peux comparer avec d&apos;autres adresses
-            similaires à {cityName}.
+              <>
+                {t.rich('aboutTopDish', {
+                  dish: topDish.dish_name,
+                  rating: Number(topDish.avg_rating).toFixed(1),
+                  b: gras,
+                })}{' '}
+              </>
+            )}
+            {t('aboutDishRank', { name: restaurant.name, city: cityName })}
           </p>
         </section>
 

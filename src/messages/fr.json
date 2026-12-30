@@ -61,7 +61,20 @@
     "beFirst": "Sois le premier à noter un plat !",
     "reviews": "{count} avis",
     "reviewsLabel": "avis",
-    "download": "Télécharger DishRank"
+    "download": "Télécharger DishRank",
+    "photoAlt": "{dish} chez {restaurant}",
+    "photoAltCity": "{dish} chez {restaurant} à {city}",
+    "rank": "Rang {rank}",
+    "allDishesOf": "Voir tous les plats de {restaurant}"
+  },
+  "restaurant": {
+    "average": "moyenne",
+    "ratedDishes": "{count, plural, one {plat noté} other {plats notés}}",
+    "ratedOnDishRank": "Plats notés sur DishRank",
+    "about": "À propos de {name}",
+    "aboutRating": "{name} est répertorié sur DishRank avec <b>{dishes, plural, one {# plat noté} other {# plats notés}}</b> par la communauté locale de {city}. La note moyenne agrégée est de <b>{average}/5</b> sur {reviews} avis.",
+    "aboutTopDish": "Le plat le mieux noté actuellement est <b>{dish}</b> ({rating}/5).",
+    "aboutDishRank": "DishRank classe chaque plat individuellement plutôt que le restaurant dans son ensemble : tu sais exactement quoi commander chez {name}, et tu peux comparer avec d'autres adresses similaires à {city}."
   },
   "showcase": {
     "label": "DishRank en action",
@@ -209,7 +222,8 @@
   },
   "modal": {
     "downloadCta": "Télécharge DishRank pour noter ce plat",
-    "loading": "Chargement..."
+    "loading": "Chargement...",
+    "close": "Fermer"
   },
   "legal": {
     "privacy": "Confidentialité",
@@ -228,7 +242,9 @@
     "colProduit": "Produit",
     "colCommunaute": "Communauté",
     "colLegal": "Légal",
-    "backToTop": "Retour en haut"
+    "backToTop": "Retour en haut",
+    "tagline": "Note les plats, pas les restos. Trouve la meilleure adresse près de chez toi grâce à la communauté.",
+    "instagram": "DishRank sur Instagram"
   },
   "nav": {
     "betaClosed": "Bêta fermée",
@@ -243,7 +259,11 @@
     "closeMenu": "Fermer le menu",
     "mainNav": "Navigation principale",
     "home": "DishRank — accueil",
-    "menuNav": "Menu de navigation"
+    "menuNav": "Menu de navigation",
+    "availableOn": "Disponible sur",
+    "pro": "Espace pro",
+    "language": "Langue",
+    "chooseLanguage": "Choisir la langue"
   },
   "socialProof": {
     "rated": "a noté",
@@ -283,6 +303,7 @@
     "necessaryDesc": "Toujours actifs. Servent uniquement à mémoriser tes choix (langue, consentement…).",
     "alwaysOn": "Toujours actif",
     "save": "Enregistrer mes choix",
-    "back": "Retour"
+    "back": "Retour",
+    "choices": "Vos choix"
   }
 }

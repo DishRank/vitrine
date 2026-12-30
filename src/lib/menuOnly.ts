@@ -11,7 +11,7 @@
  *
  * Élargir le pilote = modifier CE fichier, rien d'autre.
  */
-import type { MenuTree } from './menu';
+import type { MenuSection, MenuTree } from './menu';
 
 export const MIN_PLATS_CARTE = 10;
 
@@ -24,6 +24,13 @@ export function estVilleCarte(city: string | null | undefined): boolean {
   return VILLES_CARTE.some((x) => x.toLowerCase() === v);
 }
 
+/** Sections (puis sous-sections) qui contiennent au moins un plat, dans l'ordre d'affichage. */
+export function sectionsCarte(menus: MenuTree[]): MenuSection[] {
+  return menus
+    .flatMap((m) => [...m.sections, ...m.sections.flatMap((s) => s.children)])
+    .filter((s) => s.items.length > 0);
+}
+
 /**
  * Nombre de plats visibles de la carte, toutes sections (et sous-sections) confondues.
  *
@@ -32,10 +39,5 @@ export function estVilleCarte(city: string | null | undefined): boolean {
  * n'annonce jamais une URL que la route refuserait de rendre.
  */
 export function compterPlats(menus: MenuTree[]): number {
-  return menus.reduce(
-    (n, m) =>
-      n +
-      [...m.sections, ...m.sections.flatMap((s) => s.children)].reduce((k, sec) => k + sec.items.length, 0),
-    0
-  );
+  return sectionsCarte(menus).reduce((n, s) => n + s.items.length, 0);
 }

@@ -22,6 +22,7 @@ import CtaBanner from './CtaBanner';
 import Footer from './Footer';
 import RelatedFilters from './RelatedFilters';
 import CityGuide from './CityGuide';
+import VegeBand from './VegeBand';
 import RestaurateurBand from './RestaurateurBand';
 import TrackInView from './TrackInView';
 
@@ -431,11 +432,15 @@ export default async function HomePageContent({
           initialQuery={initialQuery || ''}
           cities={allCities}
         />
+        {/* Végé et vegan : sur l'accueil, avant le classement. */}
+        {isHome && locale === 'fr' && <VegeBand />}
         <DishGrid
           initialDishes={dishes}
           title={topDishesTitle}
           mode={mode}
         />
+        {/* Page Lyon : après le classement demandé par le visiteur. */}
+        {!category && locale === 'fr' && cityLabel === 'Lyon' && <VegeBand />}
         {/* "Entre amis" — promu juste après le Top 10 pour servir le pitch
             social tôt dans le scroll : tu viens de voir des plats notés,
             tu apprends que tu peux décider en groupe sans débat WhatsApp.

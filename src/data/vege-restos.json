@@ -1,0 +1,110 @@
+[
+ {
+  "id": "8419dbb2-d53b-44d2-8e14-320dd4a3257c",
+  "nom": "Culina Hortus",
+  "adr": "38 Rue de l'Arbre Sec",
+  "zone": "Lyon 1",
+  "lat": 45.76668,
+  "lng": 4.83736,
+  "vegan": false
+ },
+ {
+  "id": "c1e0d595-3227-4fe0-a85c-e71693938820",
+  "nom": "Les Mauvaises Herbes",
+  "adr": "3 Rue du Jardin des Plantes",
+  "zone": "Lyon 1",
+  "lat": 45.76972,
+  "lng": 4.82978,
+  "vegan": false
+ },
+ {
+  "id": "66283c32-f556-4e31-9d4b-07e5e7450d89",
+  "nom": "Like An Elephant",
+  "adr": "11 Montée Saint-Sébastien",
+  "zone": "Lyon 1",
+  "lat": 45.77362,
+  "lng": 4.83477,
+  "vegan": true
+ },
+ {
+  "id": "6f49799e-54e4-4cf3-a460-5c8bccce3734",
+  "nom": "Équilibres Café",
+  "adr": "4 Rue Terme",
+  "zone": "Lyon 1",
+  "lat": 45.76904,
+  "lng": 4.83145,
+  "vegan": false
+ },
+ {
+  "id": "6ce6a8a4-098d-4e13-b311-4b76d62f81cd",
+  "nom": "Trèfle",
+  "adr": "25 Rue Franklin",
+  "zone": "Lyon 2",
+  "lat": 45.75271,
+  "lng": 4.82839,
+  "vegan": true
+ },
+ {
+  "id": "fff6651d-db8b-4b50-9d60-899a48b6b9d5",
+  "nom": "Prana",
+  "adr": "5 Rue Duhamel",
+  "zone": "Lyon 2",
+  "lat": 45.75044,
+  "lng": 4.82925,
+  "vegan": true
+ },
+ {
+  "id": "668925f3-5d21-47c0-955d-a2e95b10cb77",
+  "nom": "L'Équilibriste",
+  "adr": "125 Avenue Lacassagne",
+  "zone": "Lyon 3",
+  "lat": 45.74925,
+  "lng": 4.87734,
+  "vegan": false
+ },
+ {
+  "id": "bb31d3ec-7847-49b6-ae9a-3494a06e4ca7",
+  "nom": "Comptoir sauvage",
+  "adr": "1 Rue du Pavillon",
+  "zone": "Lyon 4",
+  "lat": 45.77614,
+  "lng": 4.83368,
+  "vegan": false
+ },
+ {
+  "id": "8f7179c5-8725-4371-96aa-0c50d26c509d",
+  "nom": "Brocoli",
+  "adr": "71 Rue Masséna",
+  "zone": "Lyon 6",
+  "lat": 45.76733,
+  "lng": 4.85471,
+  "vegan": true
+ },
+ {
+  "id": "090fd1fe-04d5-4e51-ba36-11332e8370cf",
+  "nom": "Cueillette",
+  "adr": "4 Rue Pierre Corneille",
+  "zone": "Lyon 6",
+  "lat": 45.76764,
+  "lng": 4.843,
+  "vegan": false
+ },
+ {
+  "id": "dca22301-8ed6-41b9-949f-17e428b8d272",
+  "nom": "Güstavo",
+  "adr": "35 Rue Louis Pasteur",
+  "zone": "Lyon 7",
+  "lat": 45.75324,
+  "lng": 4.8402,
+  "vegan": true
+ },
+ {
+  "id": "64c4d4c1-1670-4028-bcba-3bbff9805fee",
+  "nom": "Maison Courgette",
+  "adr": "141 Rue Sébastien Gryphe",
+  "zone": "Lyon 7",
+  "lat": 45.74752,
+  "lng": 4.83859,
+  "vegan": true
+ }
+]

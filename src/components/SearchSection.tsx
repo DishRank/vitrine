@@ -83,6 +83,9 @@ export default function SearchSection({
     }),
   ];
 
+  // Page en français, Lyon et autour seulement.
+  const showVege = locale === 'fr' && (!city || ['lyon', 'villeurbanne'].includes(citySlug(city)));
+
   const limit = CHIP_STEPS[chipLevel] ?? allChips.length;
   const visibleChips = allChips.slice(0, limit);
   const hasMore = limit < allChips.length;
@@ -200,7 +203,7 @@ export default function SearchSection({
       <div className="flex flex-wrap justify-center gap-2 pt-6 max-w-[880px] mx-auto">
         {(isMobile ? allChips.slice(0, 8) : visibleChips).map((c, i) => {
           const isNew = !isMobile && i >= prevLimit;
-          return (
+          const chip = (
             <button
               key={c.slug}
               onClick={() => selectCategory(c.slug)}
@@ -215,6 +218,19 @@ export default function SearchSection({
               {c.label}
             </button>
           );
+          if (i !== 0 || !showVege) return chip;
+          // /vege a sa propre page racine : vrai lien, pas de navigation client.
+          return [
+            chip,
+            // eslint-disable-next-line @next/next/no-html-link-for-pages
+            <a
+              key="vege"
+              href="/vege"
+              className="px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-[#2f6b45] text-[#2f6b45] dark:border-[#8fcfa6] dark:text-[#8fcfa6] bg-[var(--surface)] transition-colors duration-200 shrink-0"
+            >
+              🌿 Végé à Lyon
+            </a>,
+          ];
         })}
         {/* Mobile: open bottom sheet */}
         {isMobile && (
